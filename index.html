@@ -7,7 +7,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fbfaf7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DC Metro">
 <style>
 :root {
   color-scheme: light;
@@ -104,7 +109,7 @@ h1 { margin: 0; font-size: 32px; line-height: 1; font-weight: 600; letter-spacin
 .stops li:first-child::before { background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent); }
 .stops li:not(:last-child)::after { content: ''; position: absolute; left: 8px; top: 12px; bottom: -8px; width: 3px; background: var(--c); }
 .stops small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; }
-#sheet .small { margin: 2px 0 0; font-size: 14px; color: var(--soft); }
+#sheet .small { margin: 12px 0 0; font-size: 14px; color: var(--soft); }
 .go { width: 100%; height: 50px; margin-top: 14px; border-radius: 8px; text-align: center; font-weight: 600; color: var(--onstrong); background: var(--strong); transition: filter .2s; }
 .go:hover { filter: opacity(.86); }
 .go:disabled { opacity: .6; }
@@ -167,46 +172,72 @@ body.more .tools { display: block; animation: rise .25s ease-out; }
 #gate a { color: inherit; text-underline-offset: 3px; }
 
 body:has(#notice:not([hidden])) #hint { bottom: 100px; }
-/* Phones: the map fills the screen, search on top, one bar at the bottom, everything else on request. */
+#find, #cancel, .tools header, .how.touch { display: none; }
+#results .group { min-height: 0; padding: 14px 12px 4px; font-size: 14px; color: var(--soft); cursor: default; background: none !important; }
+#sheet header h2 { flex: 1; }
+.star { margin-right: 0; }
+.star[aria-pressed=true] { color: #d99a00; }
+.star[aria-pressed=true] path { fill: currentColor; }
+#keep { margin: 0; padding: 0 14px 12px; font-size: 14px; color: var(--soft); }
+
+/* Phones: the map fills the screen. Search, lines and rides sit in one card at the bottom, within reach of a thumb. */
 @media (max-width: 720px), (max-height: 500px) {
-  :root { --t: max(10px, env(safe-area-inset-top)); --b: max(12px, env(safe-area-inset-bottom)); --l: max(12px, env(safe-area-inset-left)); --r: max(12px, env(safe-area-inset-right)); }
-  .pylon { left: var(--l); right: var(--r); top: var(--t); width: auto; max-width: 420px; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
-  .pylon > * { pointer-events: auto; }
-  h1, #clock { display: none; }
-  .head { position: absolute; right: 16px; top: 0; height: 48px; padding: 0; display: flex; align-items: center; z-index: 1; pointer-events: none; }
+  :root, :root.dark { --panel: var(--solid); --dock: 118px; --t: max(10px, env(safe-area-inset-top)); --b: max(10px, calc(env(safe-area-inset-bottom) - 8px)); --l: max(10px, env(safe-area-inset-left)); --r: max(10px, env(safe-area-inset-right)); }
+  button, .bar, .tools, .pylon, #sheet header { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  /* blurring what is behind a panel costs a phone a lot on every frame */
+  .pylon, #sheet, .tools, .bar, #mode, #notice, #hint, #gate { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  button:active { opacity: .6; }
+  h1, #clock, #dial, #zin, #zout, #left, #right, #back, .how, .find, #lines span { display: none; }
+
+  .pylon { left: var(--l); right: var(--r); top: auto; bottom: var(--b); width: auto; max-width: 460px; margin: 0 auto; height: var(--dock); padding: 8px; display: flex; flex-wrap: wrap; align-content: space-between; gap: 0 8px; border-radius: 26px; }
+  .head { position: fixed; left: var(--l); top: var(--t); height: 36px; padding: 0 14px; display: flex; align-items: center; border-radius: 18px; background: var(--solid); box-shadow: var(--shadow); }
   .line { margin: 0; font-size: 14px; }
-  .find { margin: 0; }
-  .find svg { left: 16px; top: 14px; z-index: 1; }
-  #search { height: 48px; padding: 0 132px 0 46px; border-radius: 24px; background: var(--panel); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: var(--shadow); }
-  .pylon:has(#search:focus) .head { display: none; }
-  .pylon:has(#search:focus) #search { padding-right: 16px; }
-  #results { margin: 8px 0 0; max-height: 42dvh; border-radius: 16px; background: var(--solid); box-shadow: var(--shadow); }
-  .pylon:has(#results:not([hidden])) #lines, body.open #lines { display: none; }
-  #lines { display: flex; justify-content: space-between; margin-top: 6px; padding: 0; border: 0; }
-  #lines button { width: 44px; height: 44px; padding: 0; justify-content: center; background: none !important; }
-  #lines [aria-pressed=true] b { transform: scale(1.15); }
-  #lines b { width: 34px; height: 34px; font-size: 13px; box-shadow: 0 0 0 2px var(--solid), var(--shadow); }
-  #lines span, #dial, #zin, #zout, #left, #right, #back, .how { display: none; }
-  #mode { right: var(--r); bottom: auto; top: calc(var(--t) + 108px); width: 96px; grid-template-columns: 1fr 1fr; border-radius: 22px; background: var(--solid); }
-  #mode button { height: 40px; border-radius: 18px; }
-  .bar { left: var(--l); right: var(--r); bottom: var(--b); width: auto; max-width: 420px; padding: 0; display: flex; gap: 8px; align-items: center; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .bar #ride { flex: 1; width: auto; height: 50px; margin: 0; border-radius: 25px; box-shadow: var(--shadow); }
-  .bar #ride:disabled { opacity: 1; color: var(--soft); background: var(--solid); }
-  #near, #home, #more { flex: none; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: var(--solid); box-shadow: var(--shadow); }
-  body.more #more { color: var(--onstrong); background: var(--strong); }
-  .tools { left: var(--l); right: var(--r); bottom: calc(var(--b) + 60px); width: auto; max-width: 420px; border-radius: 20px; background: var(--solid); }
-  .bar, .tools { user-select: none; -webkit-user-select: none; }
-  #sheet { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: 520px; min-height: 0; max-height: 46dvh; padding: 22px 20px calc(var(--b) + 4px); border-radius: 22px 22px 0 0; border-width: 1px 0 0; animation: rise .3s ease-out; }
+  #find { order: 1; flex: 1; height: 50px; padding: 0 14px; display: flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--soft); background: var(--well); border-radius: 18px; }
+  #ride { order: 2; width: auto; height: 50px; margin: 0; padding: 0 18px; border-radius: 18px; white-space: nowrap; }
+  #lines { order: 3; width: 100%; display: flex; justify-content: space-between; padding: 0; border: 0; }
+  #lines button { flex: 1; height: 46px; padding: 0; justify-content: center; background: none; }
+  #lines b { width: 36px; height: 36px; font-size: 13px; }
+
+  body.finding .pylon { left: 0; right: 0; top: var(--vt, 0px); bottom: auto; z-index: 5; max-width: none; height: var(--vh, 100dvh); padding: calc(var(--t) + 2px) var(--r) 0 var(--l); flex-flow: column; align-content: stretch; border: 0; border-radius: 0; animation: fade .15s; }
+  body.finding #find, body.finding #ride, body.finding #lines, body.finding .head, body.finding .bar { display: none; }
+  body.finding .find { flex: none; margin: 0; display: flex; align-items: center; }
+  .find svg { left: 14px; top: 15px; }
+  #search { flex: 1; height: 50px; border: 0; border-radius: 18px; }
+  #search:focus-visible { outline: none; }
+  #cancel { display: block; height: 50px; padding: 0 8px 0 16px; font-weight: 500; }
+  #results { flex: 1; margin: 6px 0 0; padding: 0 0 var(--b); max-height: none; background: none; border-radius: 0; overscroll-behavior: contain; }
+  #results li:not(.group) { min-height: 52px; font-size: 17px; }
+  #results li:hover, #results li[aria-selected=true] { background: none; }
+  #results li:active { background: var(--lift); }
+
+  .bar { left: auto; right: var(--r); bottom: calc(var(--b) + var(--dock) + 10px); width: 48px; padding: 0; gap: 8px; background: none; border: 0; box-shadow: none; }
+  .bar > button, #mode button { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--solid); box-shadow: var(--shadow); }
+  #more { order: -2; }
+  #mode { order: -1; position: static; width: 48px; padding: 0; display: block; background: none; border: 0; box-shadow: none; }
+  #mode button { color: var(--ink); }
+  #mode [aria-pressed=true] { display: none; }
+  #near { order: 1; }
+
+  .tools { left: 0; right: 0; bottom: 0; z-index: 4; width: auto; max-width: 520px; max-height: 88dvh; overflow-y: auto; margin: 0 auto; padding: 18px 8px calc(var(--b) + 6px); border-width: 1px 0 0; border-radius: 26px 26px 0 0; }
+  .tools header { display: flex; justify-content: space-between; align-items: center; padding: 0 16px 8px; }
+  .tools h2 { margin: 0; font-size: 21px; font-weight: 600; }
+  .tools header button { width: 44px; height: 44px; padding: 0; margin: -4px -10px 0 0; display: grid; }
+  .how.touch { display: grid; margin-bottom: 8px; }
+
+  #sheet { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: 520px; min-height: 0; max-height: max(46dvh, 290px); margin: 0 auto; padding: 24px 20px calc(var(--b) + 6px); border-radius: 26px 26px 0 0; border-width: 1px 0 0; animation: rise .3s ease-out; overscroll-behavior: contain; }
   #sheet.low { max-height: calc(104px + env(safe-area-inset-bottom)); overflow: hidden; }
-  #sheet .go { display: inline-block; width: 50%; height: 48px; margin-top: 10px; }
+  #sheet.tall { max-height: 88dvh; }
+  #sheet .go { display: inline-block; width: 50%; height: 50px; margin-top: 10px; border-radius: 16px; }
   #sheet .plain { display: inline-block; width: calc(50% - 4px); margin-top: 10px; }
-  .grip { position: absolute; left: 50%; top: 0; width: 88px; height: 24px; margin-left: -44px; display: block; touch-action: none; }
-  .grip::after { content: ''; position: absolute; left: 26px; top: 8px; width: 36px; height: 5px; border-radius: 3px; background: var(--ink); opacity: .25; }
+  .grip { position: absolute; left: 50%; top: 0; width: 140px; height: 26px; margin-left: -70px; display: block; touch-action: none; }
+  .grip::after { content: ''; position: absolute; left: 50%; top: 9px; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: var(--ink); opacity: .25; }
   #sheet header { touch-action: none; }
-  #sheet h2 { font-size: 21px; }
+  #sheet h2 { font-size: 22px; }
   #sheet .sub { margin-top: 8px; }
   #sheet h3 { margin: 12px 0 4px; }
-  .next li { min-height: 48px; }
+  .tabs button { height: 44px; }
+  .next li { min-height: 50px; }
+  .pick button { min-height: 50px; }
   .leg { margin-top: 12px; }
   .stops { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; }
   .stops li { padding: 20px 8px 4px 0; font-size: 14px; }
@@ -215,33 +246,40 @@ body:has(#notice:not([hidden])) #hint { bottom: 100px; }
   .stops li:not(:last-child)::after { left: 6px; right: -4px; top: 5px; bottom: auto; width: auto; height: 3px; }
   .stops li:nth-child(3)::after { display: none; }
   .stops small { font-size: 13px; }
-  #credit { left: var(--l); right: auto; bottom: calc(var(--b) + 56px); padding: 0; font-size: 10px; background: none; text-shadow: 0 0 3px var(--halo), 0 0 6px var(--halo); }
+
+  body.open .pylon { height: 0; min-height: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+  body.open #find, body.open #ride, body.open #lines { display: none; }
+  body.open .bar { bottom: calc(var(--sheet, 0px) + 10px); }
+  body.open #near, body.open #more, body.tall .bar { display: none; }
+  body.more .bar { display: none; }
+
+  #credit { left: calc(var(--l) + 4px); right: auto; bottom: calc(var(--b) + var(--dock) + 6px); padding: 0; font-size: 10px; background: none; text-shadow: 0 0 3px var(--halo), 0 0 6px var(--halo); }
   #credit .long { display: none; }
   #credit a { text-decoration: none; }
   body.open #credit { bottom: calc(var(--sheet, 0px) + 6px); }
-  body.more #credit { display: none; }
-  body.open .bar, body.open .tools, body.open #notice { display: none; }
-  #notice { left: var(--l); right: var(--r); bottom: calc(var(--b) + 76px); max-width: 420px; justify-content: space-between; padding: 6px 6px 6px 16px; font-size: 14px; border-radius: 16px; }
-  #hint { left: 50%; transform: translateX(-50%); bottom: calc(var(--b) + 76px); max-width: calc(100% - 32px); font-size: 14px; padding: 9px 16px; border-radius: 20px; }
-  body:has(#notice:not([hidden])) #hint { bottom: calc(var(--b) + 146px); }
-  body.open #hint:not(.toast) { display: none; }
-  body.open #hint { bottom: calc(var(--sheet, 0px) + 28px); }
-  body.more #notice, body.more #hint:not(.toast) { display: none; }
-  body.more #hint { bottom: auto; top: calc(var(--t) + 108px); }
+  #notice { left: var(--l); right: var(--r); top: calc(var(--t) + 44px); bottom: auto; max-width: 460px; justify-content: space-between; padding: 6px 6px 6px 16px; font-size: 14px; border-radius: 18px; }
+  #notice button { border-radius: 14px; }
+  #hint, body:has(#notice:not([hidden])) #hint { left: 50%; transform: translateX(-50%); top: calc(var(--t) + 44px); bottom: auto; max-width: calc(100% - 32px); font-size: 14px; padding: 9px 16px; border-radius: 18px; }
+  body:has(#notice:not([hidden])) #hint { top: calc(var(--t) + 110px); }
+  body.open #notice, body.open #hint:not(.toast), body.more #notice, body.more #hint:not(.toast) { display: none; }
+  body.open #hint { top: calc(var(--t) + 44px) !important; }
   #labels span { font-size: 13px; }
   #labels .major { font-size: 14px; }
   #labels .sel { font-size: 18px; }
-  #gate { padding: 22px; border-radius: 20px; }
+  #gate { padding: 22px; border-radius: 26px; }
   #gate p { margin-top: 10px; }
   #gate label { margin: 14px 0 6px; }
+  #key, #gate .go { border-radius: 16px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .pylon, .bar, .tools { right: auto; width: 360px; }
-  .bar { left: auto; right: var(--r); }
-  .tools { left: auto; right: var(--r); max-height: calc(100dvh - 90px); overflow-y: auto; }
-  #sheet { left: auto; right: var(--r); width: 340px; max-height: calc(100dvh - 24px); border-radius: 22px 22px 0 0; }
-  body.open #credit { bottom: var(--b); }
-  #credit { bottom: var(--b); }
+  .pylon { right: auto; width: 380px; margin: 0; }
+  body.finding .pylon { width: 100%; }
+  .bar { bottom: var(--b); }
+  .tools { left: auto; right: var(--r); width: 380px; max-height: calc(100dvh - 12px); }
+  #sheet, #sheet.tall { left: auto; right: var(--r); width: 340px; max-height: calc(100dvh - 24px); }
+  #notice, #hint, body:has(#notice:not([hidden])) #hint { right: auto; max-width: 380px; }
+  body.open .bar { right: calc(var(--r) + 350px); bottom: var(--b); }
+  body.open #credit { bottom: 4px; }
 }
 @media (min-width: 721px) and (min-height: 501px) { #home { display: none !important; } }
 @media (min-width: 721px) and (max-width: 1060px) { #back { top: auto; bottom: 90px; } }
@@ -257,9 +295,11 @@ body:has(#notice:not([hidden])) #hint { bottom: 100px; }
     <h1>DC Metro</h1>
     <p class="line"><time id="clock"></time><span id="status" role="status"><i></i><span>Loading the map</span></span></p>
   </div>
+  <button id="find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg><span>Find a station</span></button>
   <div class="find">
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg>
-    <input id="search" type="search" placeholder="Find a station or line" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-label="Find a station or line">
+    <input id="search" type="search" placeholder="Find a station or line" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-label="Find a station or line" enterkeyhint="search" autocorrect="off" spellcheck="false">
+    <button id="cancel">Cancel</button>
   </div>
   <ul id="results" role="listbox" aria-label="Stations and lines" hidden></ul>
   <div id="lines" role="group" aria-label="Show one line"></div>
@@ -286,10 +326,13 @@ body:has(#notice:not([hidden])) #hint { bottom: 100px; }
 </div>
 
 <div class="tools" id="tools" role="group" aria-label="Map settings">
+  <header><h2>Settings</h2><button id="done" class="close" aria-label="Close"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
   <button id="light" data-mode="auto"><span>Time of day</span><em>Right now</em></button>
   <label class="depth"><span>Tunnel depth</span><input id="depth" type="range" min="0" max="130" value="50"></label>
   <button id="keys" hidden><span>Live trains</span><em>Your key</em></button>
   <dl class="how"><dt>Drag</dt><dd>Move</dd><dt>Scroll or double-click</dt><dd>Zoom</dd><dt>Right-click and drag</dt><dd>Turn and tilt</dd></dl>
+  <dl class="how touch"><dt>Twist two fingers</dt><dd>Turn</dd><dt>Slide two fingers up or down</dt><dd>Tilt</dd><dt>Double-tap</dt><dd>Zoom in</dd><dt>Double-tap, hold and slide</dt><dd>Zoom with one thumb</dd><dt>Tap with two fingers</dt><dd>Zoom out</dd></dl>
+  <p id="keep" hidden>To open it like an app, tap Share in Safari, then Add to Home Screen.</p>
 </div>
 
 <p id="notice" hidden></p>
@@ -1174,7 +1217,8 @@ async function start() {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   gl.setPixelRatio(Math.min(devicePixelRatio, 2));
   gl.outputEncoding = THREE.sRGBEncoding; gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.25;
-  gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.localClippingEnabled = true;
+  const HAND = matchMedia('(pointer: coarse)').matches; // a phone or tablet: lighter shadows
+  gl.shadowMap.enabled = true; gl.shadowMap.type = HAND ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; gl.localClippingEnabled = true;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 1, 4000), aim = camera.clone();
   const sky = createSky({ scene, lat: LAT, lon: LON }), look = sky.look; sky.mode = 'auto';
@@ -1184,7 +1228,7 @@ async function start() {
     glow(9, 5, 0, 9, -3, '#ffffff', 2.6); glow(3, 9, -10, 5, 2, '#ffffff', 1.8); glow(2, 10, 10, 4, 4, '#dfe9ff', 2.4); glow(14, 1, 0, 3, -11, '#ffffff', 2); glow(12, .8, 0, 2, 11, '#ffffff', 1.6);
     const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(room, .03).texture; pm.dispose();
   }
-  const sun = new THREE.DirectionalLight('#ffffff', .95); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; const fill = new THREE.HemisphereLight('#fff', '#8a8680', .5); scene.add(sun, sun.target, fill);
+  const sun = new THREE.DirectionalLight('#ffffff', .95); sun.castShadow = true; sun.shadow.mapSize.setScalar(HAND ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02; const fill = new THREE.HemisphereLight('#fff', '#8a8680', .5); scene.add(sun, sun.target, fill);
   const size = { W: { value: 1 }, V: { value: 1 }, t: { value: 0 }, B: { value: 0 } }; // track width, level height, clock, and how much railbed detail to show
   const STEEL = '#85898d', WHITE = '#f5f6f6';
   const metal = (color, roughness = .28) => new THREE.MeshStandardMaterial({ color, metalness: 1, roughness });
@@ -1222,7 +1266,7 @@ async function start() {
   }
 
   // Track: a satin tube. Width and height are set on the GPU, so it stays legible at any zoom.
-  const RING = 14;
+  const RING = HAND ? 10 : 14, under = (k) => HAND && Math.sin((k + .5) / RING * Math.PI * 2) < -.6; // a phone skips the underside, which is never in view
   const bend = (s, u) => { Object.assign(s.uniforms, { W: size.W, V: size.V, T: size.t, B: size.B }, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 data; attribute float grade; uniform float W, V, B; varying vec3 en;')
       .replace('#include <beginnormal_vertex>', 'vec3 rise = normalize(vec3(-normal.z * grade * V, 1., normal.x * grade * V)); float deck = B * step(.3, data.z); vec3 objectNormal = normalize(normal * data.y * .52 * (1. - deck) + rise * data.z);')
@@ -1231,7 +1275,7 @@ async function start() {
     const pts = p.pts.slice(from), pos = [], nor = [], data = [], grade = [], idx = [];
     pts.forEach((q, i) => { const u = pts[Math.max(0, i - 1)], w = pts[Math.min(pts.length - 1, i + 1)], slope = (w.v - u.v) / (w.s - u.s || 1); for (let k = 0; k < RING; k++) {
       const a = k / RING * Math.PI * 2; pos.push(q.x, q.v, q.z); nor.push(q.nx, 0, q.nz); data.push(q.e, Math.cos(a), Math.sin(a), q.s); grade.push(slope);
-      if (i) { const c = i * RING + k, d = i * RING + (k + 1) % RING; idx.push(c - RING, c, d - RING, c, d, d - RING); }
+      if (i && !under(k)) { const c = i * RING + k, d = i * RING + (k + 1) % RING; idx.push(c - RING, c, d - RING, c, d, d - RING); }
     } });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
@@ -1264,7 +1308,7 @@ async function start() {
 
   // Stations: a white platform in a grey rim, wide enough for the lines that stop there.
   const many = (g, mat, n, shadow = true) => { const m = new THREE.InstancedMesh(g, mat, n); m.frustumCulled = false; m.castShadow = m.receiveShadow = shadow; scene.add(m); return m; };
-  const stadium = (half, r, h) => { const s = new THREE.Shape(), b = .07; s.absarc(half, 0, r - b, -Math.PI / 2, Math.PI / 2); s.absarc(-half, 0, r - b, Math.PI / 2, Math.PI * 1.5); return new THREE.ExtrudeGeometry(s, { depth: h - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, b).rotateX(-Math.PI / 2); };
+  const stadium = (half, r, h) => { const s = new THREE.Shape(), b = .07; s.absarc(half, 0, r - b, -Math.PI / 2, Math.PI / 2); s.absarc(-half, 0, r - b, Math.PI / 2, Math.PI * 1.5); return new THREE.ExtrudeGeometry(s, { depth: h - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: HAND ? 1 : 3, curveSegments: HAND ? 9 : 16 }).translate(0, 0, b).rotateX(-Math.PI / 2); };
   const groups = [0, 1, 2].map((n) => {
     const list = [...station.values()].filter((s) => Math.round(s.span) === n);
     return { list, rim: many(stadium(n * .61, .76, .74), mats.trim, list.length), top: many(stadium(n * .61, .56, .84), mats.top, list.length) };
@@ -1317,9 +1361,9 @@ async function start() {
     cam.lookAt(v.x, v.y, v.z); cam.near = Math.max(.05, v.d * .02); cam.far = v.d * 4 + 600; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   };
   // Keep the point of interest in the part of the screen the panels leave free.
-  const v2p = new THREE.Vector3();
+  const v2p = new THREE.Vector3(); let sheetH = 0;
   function offsets() {
-    const open = !$('sheet').hidden, ox = view.narrow ? (open && view.w > view.h ? 170 : 0) : open ? 58 : -130, oy = !view.narrow || view.w > view.h ? 0 : open ? ($('sheet').offsetHeight - 76) / 2 : -20;
+    const open = !$('sheet').hidden, sheet = Math.min(sheetH, view.h * .5), ox = view.narrow ? (open && view.w > view.h ? 170 : 0) : open ? 58 : -130, oy = !view.narrow || view.w > view.h ? 0 : open ? (sheet - 44) / 2 : 42;
     return [ox, oy];
   }
   function center(k) {
@@ -1327,11 +1371,17 @@ async function start() {
     view.ox += (ox - view.ox) * k; view.oy += (oy - view.oy) * k;
     for (const c of [camera, aim]) c.setViewOffset(view.w, view.h, view.ox, view.oy, view.w, view.h);
   }
-  // On a phone the ride button moves to the bottom bar.
+  // On a phone everything sits at the bottom, and the 3D switch joins the buttons on the right.
   const small = matchMedia('(max-width: 720px), (max-height: 500px)');
-  function dock() { const bar = document.querySelector('.bar'); if (small.matches) bar.prepend($('ride')); else document.querySelector('.pylon').append($('ride')); more(false); }
+  function dock() { const bar = document.querySelector('.bar'); if (small.matches) bar.prepend($('mode')); else bar.before($('mode')); more(false); finding(false); }
   function more(open) { document.body.classList.toggle('more', open); $('more').setAttribute('aria-expanded', String(open)); }
-  $('more').onclick = () => more(!document.body.classList.contains('more'));
+  $('more').onclick = () => more(!document.body.classList.contains('more')); $('done').onclick = () => more(false);
+  // On a phone, search takes the whole screen, above the keyboard.
+  let seeking = false;
+  function finding(on) { seeking = on; document.body.classList.toggle('finding', on); if (on) { $('search').focus({ preventScroll: true }); fitKeys(); } else $('search').blur(); }
+  function fitKeys() { const v = window.visualViewport; if (!seeking || !v) return; scrollTo(0, 0); const st = document.documentElement.style; st.setProperty('--vh', `${v.height}px`); st.setProperty('--vt', `${v.offsetTop}px`); }
+  for (const e of ['resize', 'scroll']) window.visualViewport?.addEventListener(e, fitKeys);
+  document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari would zoom the buttons along with the map
   function resize() {
     view.w = innerWidth; view.h = innerHeight; if (view.narrow !== small.matches) { view.narrow = small.matches; dock(); }
     $('search').placeholder = view.w < 370 ? 'Find a station' : 'Find a station or line';
@@ -1361,35 +1411,66 @@ async function start() {
   }
   const fly = (x, z, d, y = 0) => { goal.x = x; goal.y = y; goal.z = z; goal.d = d; bound(); };
 
-  const touches = new Map(); let grab = null, moved = 0, downAt = 0, spin = false, pair = null;
+  const touches = new Map(); let grab = null, moved = 0, downAt = 0, spin = false, hand = false;
+  let pinch = null;            // two fingers: where they began, and what they turned out to be doing
+  let slide = null;            // the second tap of a double-tap, held to zoom with one thumb
+  let tapped = null, waiting;  // the last tap, which waits a moment in case a second one follows
+  let trail = [], glide = null; // recent positions of a drag, and the speed it keeps after letting go
+  const wrap = (a) => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2, slop = () => hand ? 10 : 5;
   const pairOf = () => { const [a, b] = [...touches.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, a: Math.atan2(b.y - a.y, b.x - a.x) }; };
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId); touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (touches.size === 1) { moved = 0; downAt = e.timeStamp; spin = e.button === 2 || e.ctrlKey || e.shiftKey; grab = onFloor(e.clientX, e.clientY); }
-    else { moved = 99; pair = pairOf(); }
+    hand = e.pointerType === 'touch'; glide = null; trail = [];
+    if (touches.size === 1) { moved = 0; downAt = e.timeStamp; slide = null; if (hand && tapped && e.timeStamp - tapped.t < 260 && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < 40) { clearTimeout(waiting); slide = tapped; } tapped = null; spin = e.button === 2 || e.ctrlKey || e.shiftKey; grab = onFloor(e.clientX, e.clientY); }
+    else { moved = 99; slide = null; const q = pairOf(); pinch = { from: q, q, mode: null, turning: false, at: e.timeStamp }; }
   });
   canvas.addEventListener('pointermove', (e) => {
     const t = touches.get(e.pointerId); if (!t) { hover(e); return; }
     const dx = e.clientX - t.x, dy = e.clientY - t.y; t.x = e.clientX; t.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     if (touches.size === 2) {
-      const q = pairOf(); zoom(pair.d / q.d, q.x, q.y);
-      let turn = q.a - pair.a; turn -= Math.round(turn / (Math.PI * 2)) * Math.PI * 2; goal.az += turn; goal.pol -= (q.y - pair.y) * .004; bound(); pair = q; if (riding) swing += turn; else following = false;
-    } else if (moved > 5) {
+      const q = pairOf(), g = pinch, f = g.from, spread = Math.abs(Math.log(q.d / f.d)), twist = Math.abs(wrap(q.a - f.a)), sx = Math.abs(q.x - f.x), sy = Math.abs(q.y - f.y);
+      if (!g.mode) { // wait until it is clear what the fingers want, so a pinch never tilts and a tilt never zooms
+        if (sy > 12 && sy > sx && spread < .07 && twist < .14) g.mode = 'tilt'; else if (spread > .05 || twist > .14 || sx > 16) g.mode = 'move'; else return;
+        g.q = q; return;
+      }
+      if (g.mode === 'tilt') goal.pol -= (q.y - g.q.y) * .006;
+      else {
+        if (!g.turning && twist > .2) { g.turning = true; g.q.a = q.a; }
+        const turn = g.turning ? wrap(q.a - g.q.a) : 0, held = following ? null : onFloor(g.q.x, g.q.y);
+        goal.d *= g.q.d / q.d; goal.az += turn; if (riding) swing += turn; bound();
+        const to = held && onFloor(q.x, q.y); if (to && to.distanceTo(held) < goal.d * 4) { goal.x += held.x - to.x; goal.z += held.z - to.z; } // the map stays under the fingers
+      }
+      bound(); g.q = q;
+    } else if (slide && moved > slop()) zoom(Math.exp(-dy * .009), slide.x, slide.y);
+    else if (moved > slop()) {
       if (riding) { swing -= dx * .006; goal.az -= dx * .006; goal.pol -= dy * .005; bound(); return; }
       if (spin) { goal.az -= dx * .005; goal.pol -= dy * .005; bound(); return; }
       following = riding = false; const p = onFloor(e.clientX, e.clientY);
-      if (p && grab && p.distanceTo(grab) < goal.d * 4) { goal.x += grab.x - p.x; goal.z += grab.z - p.z; bound(); }
+      if (p && grab && p.distanceTo(grab) < goal.d * 4) { goal.x += grab.x - p.x; goal.z += grab.z - p.z; bound(); trail.push({ t: e.timeStamp, x: goal.x, z: goal.z }); if (trail.length > 12) trail.shift(); }
     }
   });
   const lift = (e) => {
     if (!touches.delete(e.pointerId)) return;
-    if (touches.size === 1) { const [t] = touches.values(); grab = onFloor(t.x, t.y); }
-    if (e.type === 'pointerup' && moved <= 5 && e.timeStamp - downAt < 600) tap(e.clientX, e.clientY);
+    const up = e.type === 'pointerup', x = e.clientX, y = e.clientY;
+    if (touches.size === 1) { // one of two fingers left the glass
+      if (up && pinch && !pinch.mode && e.timeStamp - pinch.at < 300) { quick = performance.now() + 500; zoom(2.1, pinch.q.x, pinch.q.y); }
+      pinch = null; const [t] = touches.values(); grab = onFloor(t.x, t.y); return;
+    }
+    if (!up || touches.size) return;
+    if (moved > slop()) { // a flick keeps going and slows down
+      const a = trail.find((q) => e.timeStamp - q.t < 90), b = trail.at(-1), dt = b && a ? b.t - a.t : 0;
+      if (hand && !slide && !riding && !calm.matches && dt > 8 && e.timeStamp - b.t < 50) { const v = Math.hypot(b.x - a.x, b.z - a.z) / dt, k = Math.min(1, goal.d * .003 / v) / dt; if (v > goal.d * .0001) glide = { x: (b.x - a.x) * k, z: (b.z - a.z) * k }; }
+    } else if (e.timeStamp - downAt < 600) {
+      if (slide) { quick = performance.now() + 500; zoom(.45, x, y); }
+      else if (hand) { tapped = { t: e.timeStamp, x, y }; waiting = setTimeout(() => tap(x, y), 230); }
+      else tap(x, y);
+    }
+    slide = null;
   };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   let quick = 0; // until when the camera moves briskly
-  canvas.addEventListener('dblclick', (e) => { quick = performance.now() + 500; zoom(.45, e.clientX, e.clientY); });
+  canvas.addEventListener('dblclick', (e) => { if (hand) return; quick = performance.now() + 500; zoom(.45, e.clientX, e.clientY); });
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); quick = performance.now() + 400; zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 20 : 1), -120, 120) * (e.ctrlKey ? .012 : .0024)), e.clientX, e.clientY); }, { passive: false });
   addEventListener('keydown', (e) => {
     if (document.querySelector('dialog[open]')) return;
@@ -1410,11 +1491,11 @@ async function start() {
     dial.onclick = () => { if (far < 5) { riding = false; goal.az = Math.round(goal.az / (Math.PI * 2)) * Math.PI * 2; } far = 0; };
     dial.onkeydown = (e) => { const m = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key]; if (!m) return; riding = false; goal.az += m[0]; goal.pol += m[1]; bound(); showTilt(); e.preventDefault(); };
   }
-  $('home').onclick = () => { select(null); Object.assign(goal, home()); if (level) goal.az = 0; bound(); showTilt(); };
+  $('home').onclick = () => { select(null); more(false); Object.assign(goal, home()); if (level) goal.az = 0; bound(); showTilt(); };
   const TIMES = { auto: 'Right now', day: 'Day', sunset: 'Sunset', night: 'Night' };
   $('light').onclick = () => { const all = Object.keys(TIMES), m = all[(all.indexOf(sky.mode) + 1) % all.length]; sky.mode = m; $('light').dataset.mode = m; $('light').lastChild.textContent = TIMES[m]; };
   const showTilt = () => { $('m3d').setAttribute('aria-pressed', String(!level)); $('m2d').setAttribute('aria-pressed', String(level)); };
-  const TAP = matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'; $('hint').textContent = TAP === 'Tap' ? 'Tap a dot to follow that train, or a station for its next trains.' : 'Drag to move, scroll to zoom. Click a dot to follow that train.'; showTilt();
+  const TAP = HAND ? 'Tap' : 'Click'; $('hint').textContent = TAP === 'Tap' ? 'Tap a train or a station.' : 'Drag to move, scroll to zoom. Click a dot to follow that train.'; showTilt();
   let toast;
   function say(text, ms = 1800) { const h = $('hint'); h.textContent = text; h.hidden = false; h.className = 'toast'; clearTimeout(toast); toast = setTimeout(() => { h.hidden = true; }, ms); }
   const clockText = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }), tick = () => { $('clock').textContent = clockText.format(new Date()); }; tick(); setInterval(tick, 5000);
@@ -1492,7 +1573,7 @@ async function start() {
     setOnly(code); select({ line: code }); const wide = !view.narrow && view.w > 1060; // the panels leave less room for the line
     // Move and zoom until the whole line sits in the part of the screen the panels leave free.
     const q = paths.filter((p) => p.line === code).flatMap((p) => p.pts), tall = view.w > view.h, sheet = $('sheet').offsetHeight, mean = (k) => q.reduce((a, p) => a + p[k], 0) / q.length;
-    const L = wide ? 366 : view.narrow && tall ? 24 : 40, R = view.w - (wide ? 482 : view.narrow && tall ? 370 : 40), T = view.narrow ? 90 : 90, B = view.h - (view.narrow && !tall ? sheet + 30 : 60);
+    const L = wide ? 366 : view.narrow && tall ? 24 : 40, R = view.w - (wide ? 482 : view.narrow && tall ? 370 : 40), T = view.narrow ? 64 : 90, B = view.h - (view.narrow && !tall ? sheet + 30 : 60);
     fly(mean('x'), mean('z'), 700); const [ox, oy] = offsets(); aim.setViewOffset(view.w, view.h, ox, oy, view.w, view.h);
     for (let n = 0; n < 8; n++) {
       place(aim, goal); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
@@ -1519,7 +1600,7 @@ async function start() {
     else if (!seenAt) setStatus(failure ? 'down' : '', failure ? 'Cannot reach WMATA' : 'Finding trains');
     else if (age > 45) setStatus('late', `Last update ${age < 120 ? age + ' s' : Math.round(age / 60) + ' min'} ago`);
     else setStatus('live', n ? `${n} trains, live` : 'No trains running');
-    const text = locked ? (why === 'no_key' ? 'Add your WMATA key to see live trains.'   : why === 'blocked' ? 'This page can’t reach WMATA from here.' : 'WMATA didn’t accept the key.') : !demo ? '' : PREVIEW ? 'Preview with sample trains. These are not real train positions.' : 'These are sample trains, not real ones.';
+    const text = locked ? (why === 'no_key' ? 'Add your WMATA key to see live trains.'   : why === 'blocked' ? 'This page can’t reach WMATA from here.' : 'WMATA didn’t accept the key.') : !demo ? '' : PREVIEW ? 'Preview with sample trains. These are not real train positions.' : view.narrow ? 'These trains are samples.' : 'These are sample trains, not real ones.';
     if (note.dataset.text !== text) {
       note.dataset.text = text; note.hidden = !text; note.textContent = text;
       if (locked) { const b = el('button', '', why === 'no_key' ? 'Add key' : 'What to do'); b.onclick = () => openGate(); note.append(' ', b); }
@@ -1573,15 +1654,33 @@ async function start() {
     }
     return out;
   }
-  { // drag the sheet by its top edge
-    const sheet = $('sheet'); let y0 = null; sheet.addEventListener('pointerdown', (e) => { y0 = view.narrow && e.target.closest('.grip, header') && !e.target.closest('.close') ? e.clientY : null; });
-    addEventListener('pointerup', (e) => { if (y0 === null) return; const d = e.clientY - y0; y0 = null; if (d > 90 && sheet.classList.contains('low')) select(null); else if (Math.abs(d) > 24) sheet.classList.toggle('low', d > 0); });
-    new ResizeObserver(() => document.documentElement.style.setProperty('--sheet', `${sheet.offsetHeight}px`)).observe(sheet);
+  // On a phone the sheet follows the finger by its top edge, and rests at one of three heights.
+  let pulled = false, pull = null; const REST = ['low', '', 'tall'];
+  function settle(rest, from = $('sheet').offsetHeight) {
+    const sheet = $('sheet'); sheet.style.height = sheet.style.maxHeight = ''; for (const c of ['low', 'tall']) sheet.classList.toggle(c, c === rest); document.body.classList.toggle('tall', rest === 'tall'); if (rest !== 'tall') sheet.scrollTop = 0;
+    const to = sheet.offsetHeight; if (!calm.matches && from !== to) sheet.animate([{ height: `${from}px`, maxHeight: 'none' }, { height: `${to}px`, maxHeight: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
+  $('sheet').addEventListener('pointerdown', (e) => { pulled = false; const b = e.target.closest('button'); pull = view.narrow && e.target.closest('.grip, header') && (!b || b.className === 'grip') ? { y: e.clientY, h: $('sheet').offsetHeight, last: e.clientY, t: e.timeStamp, v: 0 } : null; });
+  addEventListener('pointermove', (e) => {
+    if (!pull) return; const dy = e.clientY - pull.y; if (!pulled && Math.abs(dy) < 6) return; pulled = true;
+    pull.v = pull.v * .5 + (e.clientY - pull.last) / Math.max(1, e.timeStamp - pull.t) * .5; pull.last = e.clientY; pull.t = e.timeStamp;
+    const sheet = $('sheet'); sheet.style.maxHeight = 'none'; sheet.style.height = `${clamp(pull.h - dy, 40, view.h * .9)}px`;
+  });
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => {
+    if (!pull) return; const v = e.timeStamp - pull.t < 80 ? pull.v : 0; pull = null; if (!pulled) return;
+    const sheet = $('sheet'), from = sheet.offsetHeight, aimed = from - v * 160; if (aimed < 70) { sheet.style.height = sheet.style.maxHeight = ''; select(null); return; }
+    sheet.style.height = sheet.style.maxHeight = ''; const sizes = REST.map((c) => { sheet.classList.remove('low', 'tall'); if (c) sheet.classList.add(c); return sheet.offsetHeight; });
+    settle(REST[sizes.reduce((m, q, i) => Math.abs(q - aimed) < Math.abs(sizes[m] - aimed) ? i : m, 0)], from);
+  });
+  new ResizeObserver(() => { sheetH = $('sheet').offsetHeight; document.documentElement.style.setProperty('--sheet', `${sheetH}px`); }).observe($('sheet'));
   let held = false, late = false; // a redraw waits while a finger is down, so taps are never lost
   $('sheet').addEventListener('pointerdown', () => { held = true; });
   for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => { if (held) setTimeout(() => { held = false; if (late && chosen) { late = false; drawSheet(); } }, 80); });
   let tab = 'trains';
+  // Stations kept with the star, and the last few opened. Both stay in this browser.
+  const recall = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.filter((n) => places.has(n)) : []; } catch { return []; } }, store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* kept until the page closes */ } };
+  let saved = recall('metro-saved'), recent = recall('metro-recent');
+  const remember = (n) => { recent = [n, ...recent.filter((q) => q !== n)].slice(0, 5); store('metro-recent', recent); };
   function drawSheet() {
     if (held && !$('sheet').hidden) { late = true; return; }
     const sheet = $('sheet'), keep = sheet.contains(document.activeElement) ? document.activeElement.className : null, top = sheet.scrollTop;
@@ -1598,11 +1697,12 @@ async function start() {
         const bar = el('div', 'leg'); bar.style.cssText = `--c:${lines.get(t.line).color}`; bar.append(el('i')); if (!w.at) body.push(bar);
         for (const a of ahead) { const li = el('li', '', name(a.code)); li.append(el('small', '', [a.min == null ? '' : a.min < 1 ? 'Under 1 min' : `${a.about ? 'About ' : ''}${a.min} min`, a.i ? '' : miles(a.far)].filter(Boolean).join(' · '))); dl.append(li); }
         if (ahead.length) body.push(dl);
-        const facts = [t.knownCars ? `${t.knownCars} cars` : '', `Train ${t.number}`, t.held >= 60 ? `Here for ${Math.round(t.held / 60)} min` : ''].filter(Boolean).join(' · '); body.push(el('p', 'small', facts));
+        const facts = [t.knownCars ? `${t.knownCars} cars` : '', `Train ${t.number}`, t.held >= 60 ? `Here for ${Math.round(t.held / 60)} min` : ''].filter(Boolean).join(' · ');
         const b = el('button', 'go', riding ? 'Stop riding' : 'Ride along');
         b.onclick = () => board(!riding); body.push(b);
-        { const g = el('button', 'plain', `All ${lines.get(t.line).name} Line trains`); g.onclick = () => pickLine(t.line); body.push(g); }
+        { const g = el('button', 'plain', view.narrow ? 'See the whole line' : `All ${lines.get(t.line).name} Line trains`); g.onclick = () => pickLine(t.line); body.push(g); }
         if (!following) { const f = el('button', 'plain', 'Follow from above'); f.onclick = () => { following = true; goal.d = Math.min(goal.d, 60); drawSheet(); }; body.push(f); }
+        body.push(el('p', 'small', facts));
       }
     } else if (chosen.line) {
       const code = chosen.line, all = [...trains.values()].filter((t) => t.line === code), codes = [...new Set(paths.filter((p) => p.line === code).flatMap((p) => p.codes))];
@@ -1620,7 +1720,7 @@ async function start() {
         }
       }
     } else {
-      const p = chosen.place; h.textContent = p.name; const lv = p.stops.map((s) => s.level); sub.append(dots(p.lines), Math.max(...lv) < -.3 ? 'Underground' : Math.min(...lv) < -.3 ? 'Elevated and underground' : Math.max(...lv) > .3 ? 'Elevated' : 'At ground level');
+      const p = chosen.place, star = el('button', 'close star'), kept = saved.includes(p.name); star.setAttribute('aria-label', 'Save this station'); star.setAttribute('aria-pressed', String(kept)); star.innerHTML = '<svg viewBox="0 0 20 20"><path d="m10 2.8 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 8.1l5-.7z"/></svg>'; star.onclick = () => { saved = kept ? saved.filter((n) => n !== p.name) : [...saved, p.name]; store('metro-saved', saved); drawSheet(); }; x.before(star); h.textContent = p.name; const lv = p.stops.map((s) => s.level); sub.append(dots(p.lines), Math.max(...lv) < -.3 ? 'Underground' : Math.min(...lv) < -.3 ? 'Elevated and underground' : Math.max(...lv) > .3 ? 'Elevated' : 'At ground level');
       const list = arrivals?.place === p ? arrivals.list : null;
       body.push(el('h3', '', demo ? 'Next trains (sample)' : 'Next trains'));
       if (arrivals?.place === p && arrivals.failed) body.push(el('p', '', 'Arrival times are unavailable right now. Trying again.'));
@@ -1630,8 +1730,8 @@ async function start() {
         if (a.Car && a.Car !== '-') mid.append(el('small', '', `${a.Car} cars`));
         li.append(dot(a.Line), mid, el('strong', '', min === 'BRD' ? 'Boarding' : min === 'ARR' ? 'Arriving' : /^\d+$/.test(min) ? `${min} min` : '–')); return li; })); body.push(ul); }
     }
-    const fresh = sheet.hidden; sheet.hidden = false; document.body.classList.add('open'); const grip = el('button', 'grip'); grip.setAttribute('aria-label', 'Show more or less'); grip.onclick = () => sheet.classList.toggle('low'); if (fresh) sheet.classList.remove('low'); sheet.replaceChildren(grip, head, sub, ...body);
-    if (!fresh) sheet.scrollTop = top; if (keep) sheet.querySelector('.' + keep.split(' ')[0])?.focus();
+    const fresh = sheet.hidden; sheet.hidden = false; document.body.classList.add('open'); const grip = el('button', 'grip'); grip.setAttribute('aria-label', 'Show more or less'); grip.onclick = () => { if (!pulled) settle(sheet.classList.contains('low') || sheet.classList.contains('tall') ? '' : sheet.scrollHeight > sheet.clientHeight + 4 ? 'tall' : 'low'); }; if (fresh) { sheet.classList.remove('low', 'tall'); document.body.classList.remove('tall'); } sheet.replaceChildren(grip, head, sub, ...body);
+    sheetH = sheet.offsetHeight; if (!fresh) sheet.scrollTop = top; if (keep) sheet.querySelector('.' + keep.split(' ')[0])?.focus();
   }
   // WMATA shortens some destinations and leaves out their codes.
   const short = { shadygrv: 'A15', mtvernsq: 'E01', mtvernonsq: 'E01', branchav: 'F11', newcrlton: 'D13', vienna: 'K08', viennafairfaxgmu: 'K08', largo: 'G05', franconia: 'J03' };
@@ -1647,7 +1747,7 @@ async function start() {
   }
   setInterval(() => { if (!document.hidden) loadArrivals(); }, 15000);
   function select(what) {
-    chosen = what; over = null; if (!what) setOnly(null); following = !!what?.train; riding = false; $('sheet').hidden = true; document.body.classList.remove('open');
+    glide = null; if (what?.place) remember(what.place.name); chosen = what; over = null; if (!what) setOnly(null); following = !!what?.train; riding = false; $('sheet').hidden = true; document.body.classList.remove('open');
     if (!what) { goal.y = 0; return; }
     if (what.line) { goal.y = 0; $('sheet').scrollTop = 0; drawSheet(); return; }
     if (what.place) { if (only && !what.place.lines.includes(only)) setOnly(null); const s = what.place.stops[0]; fly(s.x, s.z, Math.min(goal.d, 38)); goal.pol = Math.max(goal.pol, 1.04); bound(); loadArrivals(); }
@@ -1670,18 +1770,20 @@ async function start() {
   const box = $('search'), results = $('results'); let hits = [], pick = 0;
   const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const also = { 'Gallery Place': 'chinatown', 'Reagan National Airport': 'dca ronald washington', 'Dulles Airport': 'iad washington international', 'Tenleytown–AU': 'american university', 'Foggy Bottom–GWU': 'george washington', 'North Bethesda': 'white flint', 'Hyattsville Crossing': 'prince georges plaza', 'Downtown Largo': 'largo town center', 'Woodley Park': 'zoo adams morgan', 'Archives': 'navy memorial penn quarter', 'Mt Vernon Sq': 'mount vernon square convention center', 'NoMa–Gallaudet U': 'new york ave', 'U Street': 'cardozo african american civil war', 'King St–Old Town': 'king street alexandria', 'Navy Yard–Ballpark': 'nationals park' };
+  const rows = net.lines.map((l) => ({ name: `${l.name} Line`, line: l.code, lines: [l.code] }));
   function list(open = true) {
-    const q = plain(box.value);
-    hits = [...places.values()].map((p) => { const n = plain(p.name); return { p, r: n.startsWith(q) ? 0 : n.includes(' ' + q) ? 1 : plain(also[p.name] ?? '').split(' ').some((w) => w.startsWith(q.split(' ')[0])) && q ? 2 : n.includes(q) ? 3 : 9 }; })
-      .concat(net.lines.map((l) => ({ p: { name: `${l.name} Line`, line: l.code, lines: [l.code] }, r: q && `${l.name} line ${l.code}`.toLowerCase().split(' ').some((w, i) => i !== 1 && w.startsWith(q.split(' ')[0])) ? -1 : 9 })))
-      .filter((h) => h.r < 9).sort((a, b) => a.r - b.r || (me && !q ? away(a.p) - away(b.p) : 0) || a.p.name.localeCompare(b.p.name)).map((h) => h.p);
-    pick = 0; const showIt = open && document.activeElement === box; results.hidden = !showIt; box.setAttribute('aria-expanded', String(showIt)); drawHits();
+    const q = plain(box.value), all = [...places.values()].sort((a, b) => a.name.localeCompare(b.name)), under = (head, set) => set.map((p, i) => ({ p, head: i ? null : head }));
+    if (!q) hits = [...(me ? under('Closest to you', [...all].sort((a, b) => away(a) - away(b)).slice(0, 3)) : []), ...under('Saved', saved.map((n) => places.get(n))), ...under('Recent', recent.filter((n) => !saved.includes(n)).map((n) => places.get(n))), ...under('Lines', rows), ...under('All stations', all)];
+    else hits = all.map((p) => { const n = plain(p.name); return { p, r: n.startsWith(q) ? 0 : n.includes(' ' + q) ? 1 : plain(also[p.name] ?? '').split(' ').some((w) => w.startsWith(q.split(' ')[0])) ? 2 : n.includes(q) ? 3 : 9 }; })
+      .concat(rows.map((p) => ({ p, r: `${p.name} ${p.line}`.toLowerCase().split(' ').some((w, i) => i !== 1 && w.startsWith(q.split(' ')[0])) ? -1 : 9 }))).filter((h) => h.r < 9).sort((a, b) => a.r - b.r);
+    pick = 0; const showIt = open && (seeking || document.activeElement === box); results.hidden = !showIt; box.setAttribute('aria-expanded', String(showIt)); results.scrollTop = 0; drawHits();
   }
   function drawHits() {
-    results.replaceChildren(...(hits.length ? hits.map((p, i) => { const li = el('li'); li.id = 'hit' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(i === pick)); li.append(el('span', '', p.name), dots(p.lines)); li.onpointerdown = (e) => e.preventDefault(); li.onclick = () => choose(p); return li; }) : [el('li', '', 'No station or line by that name')]));
+    results.replaceChildren(...(hits.length ? hits.flatMap(({ p, head }, i) => { const li = el('li'); li.id = 'hit' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(i === pick)); li.append(el('span', '', p.name), dots(p.lines)); li.onpointerdown = (e) => { if (e.pointerType === 'mouse') e.preventDefault(); }; li.onclick = () => choose(p); if (!head) return [li]; const h = el('li', 'group', head); h.setAttribute('role', 'presentation'); return [h, li]; }) : [el('li', 'none', 'No station or line by that name')]));
     box.setAttribute('aria-activedescendant', hits.length ? 'hit' + pick : '');
   }
-  const choose = (p) => { box.value = ''; box.blur(); results.hidden = true; p.line ? pickLine(p.line) : select({ place: p }); };
+  const choose = (p) => { box.value = ''; finding(false); results.hidden = true; p.line ? pickLine(p.line) : select({ place: p }); };
+  $('find').onclick = () => { more(false); finding(true); list(); }; $('cancel').onclick = () => { box.value = ''; finding(false); results.hidden = true; };
   // Where the visitor is, only when they ask. It is used here and never sent anywhere.
   let me = null; const here = el('span', 'here'); $('labels').append(here);
   const away = (p) => Math.min(...p.stops.map((s) => Math.hypot(s.x - me[0], s.z - me[1])));
@@ -1694,10 +1796,10 @@ async function start() {
       select({ place: p }); say(`Your closest station is ${p.name}, ${miles(away(p))} away.`, 5000);
     }, (err) => say(err.code === 1 ? 'Location is turned off for this page. You can allow it in your browser’s settings.' : 'Your location isn’t available right now.', 5000), { timeout: 10000, maximumAge: 60000 });
   };
-  box.oninput = box.onfocus = () => list(); box.onblur = () => { results.hidden = true; box.setAttribute('aria-expanded', 'false'); };
+  box.oninput = box.onfocus = () => list(); box.onblur = () => { if (seeking) return; results.hidden = true; box.setAttribute('aria-expanded', 'false'); };
   box.onkeydown = (e) => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { pick = clamp(pick + (e.key === 'ArrowDown' ? 1 : -1), 0, hits.length - 1); drawHits(); results.children[pick]?.scrollIntoView({ block: 'nearest' }); e.preventDefault(); }
-    else if (e.key === 'Enter' && hits[pick]) choose(hits[pick]); else if (e.key === 'Escape') { box.value = ''; box.blur(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { pick = clamp(pick + (e.key === 'ArrowDown' ? 1 : -1), 0, hits.length - 1); drawHits(); $('hit' + pick)?.scrollIntoView({ block: 'nearest' }); e.preventDefault(); }
+    else if (e.key === 'Enter' && hits[pick]) choose(hits[pick].p); else if (e.key === 'Escape') { box.value = ''; finding(false); results.hidden = true; }
   };
 
   // Labels: the most important ones win when space is tight.
@@ -1710,17 +1812,17 @@ async function start() {
   // Badges ride along with trains. The closest ones also say where they are heading.
   const badges = Array.from({ length: 150 }, () => { const n = el('span', 'badge'), b = el('b'), p = el('em'); n.append(b, p); $('labels').append(n); return { n, b, p, id: null, on: false, w: 0 }; });
   const areas = new Map(); // neighborhood and town names, as the map learns them
-  const measure = () => { for (const t of tags) t.w = t.n.offsetWidth; }; measure(); document.fonts?.ready.then(measure);
+  const measure = () => { for (const t of tags) t.w = t.n.offsetWidth; }; measure(); document.fonts?.ready.then(measure); document.fonts?.addEventListener?.('loadingdone', measure);
 
   const v3 = new THREE.Vector3();
   const project = (x, y, z) => { v3.set(x, y, z).project(camera); return { x: (v3.x + 1) / 2 * view.w, y: (1 - v3.y) / 2 * view.h, ok: v3.z < 1 }; };
   const stationXYZ = (s) => { const k = s.lane * W * 1.22; return [s.x + s.nx * k, s.level * V + .7 * W, s.z + s.nz * k]; };
   function nearest(px, py) {
-    let best = null, bd = 20;
+    let best = null, bd = hand ? 28 : 20;
     for (const t of trains.values()) { if (!shows(t.line) || !t.pos) continue; const q = project(...t.pos), d = Math.hypot(q.x - px, q.y - py); if (q.ok && d < bd) { bd = d; best = { train: t.id }; } }
     for (const s of station.values()) { if (!s.lines.some(shows)) continue; const q = project(...stationXYZ(s)), d = Math.hypot(q.x - px, q.y - py) + (goal.d > 260 ? 0 : 3); if (q.ok && d < bd) { bd = d; best = { place: s.place }; } }
     for (const g of badges) if (g.on) { const d = Math.hypot(g.x - px, g.y - py) - 4; if (d < bd) { bd = d; best = { train: g.id }; } } // the pin counts as the train
-    if (!best) for (const t of tags) if (t.on && t.p && px > t.x - 4 && px < t.x + t.w + 4 && Math.abs(py - t.y) < 14) return { place: t.p };
+    if (bd > 11) for (const t of tags) if (t.on && t.p && px > t.x - 4 && px < t.x + t.w + 4 && Math.abs(py - t.y) < 14) return { place: t.p }; // a name counts too, unless a dot is right under the finger
     return best;
   }
   const tap = (x, y) => { canvas.focus({ preventScroll: true }); select(nearest(x, y)); };
@@ -1779,10 +1881,10 @@ async function start() {
     beams.count = beamN; beams.instanceMatrix.needsUpdate = true; beams.material.opacity = .16 + .7 * look.night; body.glass.material.emissiveIntensity = look.night * 1.1; lamps.material.opacity = .35 + .65 * look.night;
     lampGeo.setDrawRange(0, lampN); lp.needsUpdate = lc.needsUpdate = true; lamps.material.size = W * (3.4 - 1.3 * near);
   }
-  const panels = [document.querySelector('.pylon'), document.querySelector('.find'), $('lines'), document.querySelector('.bar'), $('credit'), $('sheet'), document.querySelector('.tools'), $('notice'), $('dial'), $('back'), $('mode')];
+  const panels = [document.querySelector('.pylon'), document.querySelector('.head'), document.querySelector('.find'), $('lines'), document.querySelector('.bar'), $('credit'), $('sheet'), document.querySelector('.tools'), $('notice'), $('dial'), $('back'), $('mode')];
   function layLabels() {
     const taken = [], pad = view.narrow ? 2 : 6;
-    for (const p of panels) { if (view.narrow && p.className === 'pylon') continue; const r = p.getBoundingClientRect(); if (r.width) taken.push([r.left, r.top, r.right, r.bottom]); }
+    for (const p of panels) { const r = p.getBoundingClientRect(); if (r.width) taken.push([r.left, r.top, r.right, r.bottom]); }
     const clear = (r) => taken.every((q) => r[2] < q[0] || r[0] > q[2] || r[3] < q[1] || r[1] > q[3]);
     layBadges(taken, clear);
     const order = chosen?.place ? [tags.find((q) => q.p === chosen.place), ...tags.filter((q) => q.p !== chosen.place)] : tags;
@@ -1823,13 +1925,23 @@ async function start() {
     }
     if (areas.size > 400) for (const [k, q] of areas) if (!q.on && !q.wide) { q.n.remove(); areas.delete(k); }
   }
+  // A phone that loses the graphics while in the background gets them back by opening the map again.
+  let lost = false; const again = () => { if (!lost || document.hidden) return; try { if (Date.now() - (sessionStorage.getItem('metro-again') ?? 0) < 30000) return; sessionStorage.setItem('metro-again', Date.now()); } catch { return; } location.reload(); };
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; again(); }); document.addEventListener('visibilitychange', again);
+  $('keep').hidden = PREVIEW || !/iPhone|iPad/.test(navigator.userAgent) || navigator.standalone === true || location.protocol !== 'https:';
+
   let posed = '', shadeAt = 0;
   function frame(t) {
+    if (lost || view.narrow && seeking) return; // search covers the map
+    // A phone draws at full speed only while something moves the view, to save its battery.
+    const busy = !HAND || touches.size > 0 || !!glide || following || t < intro || t < quick || Math.abs(goal.d - now.d) > now.d * .004 || Math.hypot(goal.x - now.x, goal.z - now.z) > now.d * .002 || Math.abs(goal.az - now.az) + Math.abs(goal.pol - now.pol) > .004;
+    if (!busy && t - last < 30 || HAND && gate.open && t - last < 200) return;
     const dt = Math.min(.1, (t - last) / 1000); last = t; size.t.value = calm.matches ? 0 : t / 1000;
+    if (glide) { goal.x += glide.x * dt * 1000; goal.z += glide.z * dt * 1000; bound(); const k = Math.exp(-dt / .3); glide.x *= k; glide.z *= k; if (Math.hypot(glide.x, glide.z) < goal.d * .00002) glide = null; }
     const f = following && trains.get(chosen?.train);
     if (f?.pos) { goal.x = f.pos[0]; goal.y = f.pos[1]; goal.z = f.pos[2]; if (riding) { let turn = f.head + swing - goal.az; turn -= Math.round(turn / (Math.PI * 2)) * Math.PI * 2; goal.az += turn * Math.min(1, dt * 2.5); } }
     if (chosen?.place) goal.y = chosen.place.stops[0].level * V;
-    const k = calm.matches ? 1 : 1 - Math.exp(-dt * (t < intro ? 1.25 : touches.size && !following ? 24 : t < quick ? 12 : 5)) /* the map sticks to the hand that drags it */; for (const key in goal) now[key] += (goal[key] - now[key]) * k;
+    const k = calm.matches ? 1 : 1 - Math.exp(-dt * (t < intro ? 1.25 : (touches.size || glide) && !following ? 24 : t < quick ? 12 : 5)) /* the map sticks to the hand that drags it */; for (const key in goal) now[key] += (goal[key] - now[key]) * k;
     center(k); place(camera, now); reach += (stretch - reach) * Math.max(k, .08);
     W = now.d < 46 ? clamp(now.d * .0065, .14, .3) : clamp(now.d * .0052, .3, 2.7); // near life size once the streets are in view
     V = (now.d < 100 ? .75 + 1.55 * smooth(15, 100, now.d) : clamp(W * 4.4, 2.3, 11.5)) * Math.max(reach, .03); size.W.value = W; size.V.value = V;
@@ -1849,10 +1961,10 @@ async function start() {
     if (chosen?.train) { const bar = $('sheet').querySelector('.leg i'), q = trains.get(chosen.train); if (bar && q) { const { stops } = q.path, k = stops.findIndex((v) => v > q.s); if (k > 0) { const f = (q.s - stops[k - 1]) / (stops[k] - stops[k - 1]); bar.style.width = `${(q.dir > 0 ? f : 1 - f) * 100}%`; } } }
     $('needle').style.transform = `rotate(${now.az}rad)`;
     // From far away shadows barely change, so they are redrawn only when the view moves, or twice a second.
-    const pose = [now.x, now.z, now.d, now.pol].map((v) => v.toFixed(2)).join(); gl.shadowMap.autoUpdate = now.d < 200; if (pose !== posed || t > shadeAt) { posed = pose; shadeAt = t + 500; gl.shadowMap.needsUpdate = true; }
+    const pose = [now.x, now.z, now.d, now.pol].map((v) => v.toFixed(2)).join(); gl.shadowMap.autoUpdate = !HAND && now.d < 200; if (HAND ? t > shadeAt && (pose !== posed || now.d < 200 || t > shadeAt + 400) : pose !== posed || t > shadeAt) { posed = pose; shadeAt = t + (HAND ? 90 : 500); gl.shadowMap.needsUpdate = true; }
     layTrains(t); gl.render(scene, camera); layLabels();
     // Ease the load on slower devices.
-    if (!document.hidden && t > 6000) { slow = dt > .03 ? slow + 1 : Math.max(0, slow - 1); if (slow > 50) { slow = 0; const p = gl.getPixelRatio(); if (p > 1) gl.setPixelRatio(Math.max(1, p - .5)); else if (dt > .045 && !city.light) city.light = true; else if (dt > .045 && sun.castShadow) sun.castShadow = false; } }
+    if (!document.hidden && t > 6000) { slow = dt > (busy ? .03 : .06) ? slow + 1 : Math.max(0, slow - 1); if (slow > 50) { slow = 0; const p = gl.getPixelRatio(); if (p > 1) gl.setPixelRatio(Math.max(1, p - .5)); else if (dt > .045 && !city.light) city.light = true; else if (dt > .045 && sun.castShadow) sun.castShadow = false; } }
   }
   gl.setAnimationLoop(frame);
   await loop(); setTimeout(() => { if ($('hint').className !== 'toast') $('hint').hidden = true; }, 14000);
