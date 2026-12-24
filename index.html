@@ -153,6 +153,17 @@ body.more .tools { display: block; animation: rise .25s ease-out; }
 #gate.blocked #gripe { color: var(--ink); font-size: 16px; margin-top: 14px; }
 @keyframes fade { from { opacity: 0; } }
 
+#parts { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink); background: radial-gradient(circle at 50% 45%, var(--solid), var(--floor)); }
+#parts canvas { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; touch-action: none; cursor: grab; }
+#parts header { position: absolute; left: 32px; right: 32px; top: max(28px, env(safe-area-inset-top)); display: flex; justify-content: space-between; pointer-events: none; }
+#parts header .close { pointer-events: auto; margin: 0; background: var(--lift); color: var(--ink); }
+#parts h2 { margin: 0; font-size: 32px; line-height: 1.05; font-weight: 600; letter-spacing: -.025em; }
+#parts p { margin: 8px 0 0; color: var(--soft); }
+.partnames { position: absolute; inset: 0; pointer-events: none; }
+.partnames span { position: absolute; left: 0; top: 0; padding: 3px 11px; border-radius: 14px; white-space: nowrap; font-size: 14px; font-weight: 500; background: var(--solid); box-shadow: var(--shadow); }
+.apart { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, calc(100% - 32px)); display: flex; align-items: center; gap: 16px; padding: 4px 22px; border-radius: 26px; background: var(--solid); box-shadow: var(--shadow); }
+.apart input { flex: 1; height: 44px; accent-color: var(--strong); }
+.boxed { border: 1px solid var(--line); margin-top: 14px; }
 #gate { width: min(430px, calc(100% - 24px)); padding: 28px; border-radius: 8px; color: var(--ink); }
 #gate::backdrop { background: #0c0d0eb8; }
 #gate p { margin: 14px 0 0; text-wrap: pretty; }
@@ -237,6 +248,11 @@ body:has(#notice:not([hidden])) #hint { bottom: 100px; }
   body.open #credit { bottom: var(--b); }
   #credit { bottom: var(--b); }
 }
+@media (max-width: 720px), (max-height: 500px) {
+  #parts header { left: 20px; right: 16px; } #parts h2 { font-size: 24px; } #parts p { font-size: 14px; } .partnames span { font-size: 12px; padding: 2px 8px; }
+  #sheet .boxed { width: 100%; margin-top: 10px; }
+  #sheet .go + .boxed { width: calc(50% - 6px); margin-left: 6px; min-height: 48px; }
+}
 @media (min-width: 721px) and (min-height: 501px) { .onphone, #home { display: none !important; } }
 @media (min-width: 721px) and (max-width: 1060px) { #back { top: auto; bottom: 90px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -288,6 +304,13 @@ body:has(#notice:not([hidden])) #hint { bottom: 100px; }
 
 <p id="notice" hidden></p>
 <p id="credit" hidden><span class="long">City map: </span><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> <span class="long">Data from</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+
+<dialog id="parts" aria-labelledby="partstitle">
+  <canvas tabindex="0" aria-label="3D train car. Arrow keys turn it."></canvas>
+  <div class="partnames"></div>
+  <header><div><h2 id="partstitle"></h2><p id="partsnote"></p></div><button type="button" class="close" id="partsclose" aria-label="Close"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+  <label class="apart"><span>Together</span><input type="range" min="0" max="100" value="100" aria-label="How far apart the pieces are"><span>Apart</span></label>
+</dialog>
 
 <dialog id="gate" tabindex="-1" aria-labelledby="gatetitle">
   <form id="gateform">
@@ -916,6 +939,118 @@ const createCity = (() => {
   };
 })();
 </script>
+<script>// The exploding view: a simplified train car or station that comes apart, drawn in its own small scene.
+'use strict';
+const Parts = (() => {
+  const T = THREE, L = 7.4, H = 1.02, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => t * t * (3 - 2 * t);
+  const box = (w, h, d, x = 0, y = 0, z = 0) => new T.BoxGeometry(w, h, d).translate(x, y, z), merge = (l) => Models.merge(l);
+  const DOORS = [-2.35, 0, 2.35], WINDOWS = [-3.2, -1.5, -.86, .86, 1.5, 3.2], DW = .5, WW = .5;
+  const hole = (x0, y0, x1, y1, r) => { const p = new T.Path(); p.moveTo(x0 + r, y0); p.lineTo(x1 - r, y0); p.quadraticCurveTo(x1, y0, x1, y0 + r); p.lineTo(x1, y1 - r); p.quadraticCurveTo(x1, y1, x1 - r, y1); p.lineTo(x0 + r, y1); p.quadraticCurveTo(x0, y1, x0, y1 - r); p.lineTo(x0, y0 + r); p.quadraticCurveTo(x0, y0, x0 + r, y0); return p; };
+  const plate = (x0, y0, x1, y1, holes, depth, r = .03) => { const s = new T.Shape(hole(x0, y0, x1, y1, r).getPoints(6)); s.holes.push(...holes); return new T.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 6 }); };
+
+  const std = (c, o) => new T.MeshStandardMaterial({ color: c, roughness: .42, metalness: .15, ...o });
+  const paints = (color) => ({ paint: std(color), pale: std('#e6e9ed', { roughness: .35, metalness: .4 }), dark: std('#30353d', { roughness: .7 }), steel: std('#9aa1aa', { metalness: .85, roughness: .35 }), seat: std('#2f5fa8', { roughness: .8, metalness: 0 }), floor: std('#59616c', { roughness: .85 }), glass: std('#9cc3dc', { transparent: true, opacity: .42, roughness: .08, metalness: .3, depthWrite: false, side: T.DoubleSide }), lamp: new T.MeshBasicMaterial({ color: '#fff3d6' }), tail: new T.MeshBasicMaterial({ color: '#ff4a3d' }),
+    stone: std('#c9c5bc', { roughness: .9, metalness: 0, side: T.DoubleSide }), tile: std('#8d5f4c', { roughness: .85, metalness: 0 }), road: std('#4c5159', { roughness: .95, metalness: 0 }), grass: std('#7fa563', { roughness: 1, metalness: 0 }), leaf: std('#5d8a4a', { roughness: 1, metalness: 0 }), bronze: std('#5b4538', { roughness: .6 }), white: std('#f4f5f6', { roughness: .8, metalness: 0 }) });
+  const assemble = (list, m) => list.map((p) => { const g = new T.Group(); for (const [k, geo] of p.pieces) { const o = new T.Mesh(geo, typeof k === 'string' ? m[k] : k); o.castShadow = o.receiveShadow = k !== 'glass'; g.add(o); } return { ...p, group: g, to: new T.Vector3(...p.to) }; });
+
+  // Each part: what it is called, which way it moves, and its pieces as [material, geometry].
+  function car([color]) {
+    const m = paints(color);
+    const side = (z) => plate(-L / 2, 0, L / 2, .84, [...DOORS.map((x) => hole(x - DW / 2, .04, x + DW / 2, .76, .03)), ...WINDOWS.map((x) => hole(x - WW / 2, .36, x + WW / 2, .7, .05))], .04).translate(0, 0, z < 0 ? -.5 : .46);
+    const stripe = (z) => merge([[-3.7, -2.6], [-2.1, -.25], [.25, 2.1], [2.6, 3.7]].map(([a, b]) => box(b - a, .1, .012, (a + b) / 2, .2, z * .503)));
+    const doors = (z) => merge(DOORS.flatMap((x) => [-1, 1].map((s) => plate(-DW / 4 + .004, .05, DW / 4 - .004, .75, [hole(-.075, .36, .075, .68, .03)], .03).translate(x + s * DW / 4, 0, z < 0 ? -.49 : .46))));
+    const panes = (z) => merge([...WINDOWS.map((x) => box(WW - .01, .33, .012, x, .53, z * .48)), ...DOORS.flatMap((x) => [-1, 1].map((s) => box(.15, .32, .01, x + s * DW / 4, .52, z * .475)))]);
+    const arch = (() => { const s = new T.Shape(); s.moveTo(-.5, 0); s.lineTo(-.5, .04); s.quadraticCurveTo(-.48, .2, -.26, .22); s.lineTo(.26, .22); s.quadraticCurveTo(.48, .2, .5, .04); s.lineTo(.5, 0); s.closePath(); return new T.ExtrudeGeometry(s, { depth: L, bevelEnabled: false, curveSegments: 10 }).translate(0, .84, -L / 2).rotateY(Math.PI / 2); })();
+    const end = (s) => plate(-.46, 0, .46, .84, s > 0 ? [hole(-.4, .4, .4, .76, .05)] : [hole(-.13, .04, .13, .74, .03)], .05).rotateY(Math.PI / 2).translate(s > 0 ? L / 2 : -L / 2 - .05, 0, 0);
+    const seats = []; const poles = []; for (const [a, b] of [[-3.45, -2.75], [-1.95, -.4], [.4, 1.95], [2.75, 3.3]]) for (let x = a; x <= b + .01; x += .39) for (const z of [-.3, .3]) { seats.push(box(.2, .05, .26, x, .24, z), box(.045, .27, .26, x - .1, .38, z)); poles.push(box(.05, .2, .06, x, .12, z)); }
+    for (const x of DOORS) for (const s of [-.3, .3]) poles.push(new T.CylinderGeometry(.012, .012, .82, 8).translate(x + s, .43, .13), new T.CylinderGeometry(.012, .012, .82, 8).translate(x + s, .43, -.13));
+    const wheel = (x, z) => [new T.CylinderGeometry(.15, .15, .05, 28).rotateX(Math.PI / 2).translate(x, -.34, z), new T.CylinderGeometry(.17, .17, .014, 28).rotateX(Math.PI / 2).translate(x, -.34, z - Math.sign(z) * .03)];
+    const truck = (x) => ({ steel: [-.32, .32].flatMap((d) => [...wheel(x + d, .29), ...wheel(x + d, -.29), new T.CylinderGeometry(.03, .03, .6, 12).rotateX(Math.PI / 2).translate(x + d, -.34, 0)]), dark: [box(.98, .1, .07, x, -.3, .4), box(.98, .1, .07, x, -.3, -.4), box(.26, .12, .84, x, -.24, 0)] });
+    const a = truck(-2.5), b = truck(2.5);
+    return assemble([
+      { name: 'Roof', at: [-1.2, 1.06, 0], to: [0, 1.25, 0], pieces: [['pale', arch], ['dark', merge([box(1.2, .06, .5, -1.9, 1.08, 0), box(1.2, .06, .5, 1.9, 1.08, 0)])]] },
+      { name: 'Windows', at: [1.5, .53, .5], to: [0, .1, 2.3], pieces: [['glass', panes(1)]] }, { to: [0, .1, -2.3], pieces: [['glass', panes(-1)]] },
+      { name: 'Doors', at: [-2.35, .3, .5], to: [0, 0, 1.75], pieces: [['steel', doors(1)]] }, { to: [0, 0, -1.75], pieces: [['steel', doors(-1)]] },
+      { name: 'Side wall', at: [3.2, .1, .5], to: [0, 0, 1.1], pieces: [['pale', side(1)], ['paint', stripe(1)]] }, { to: [0, 0, -1.1], pieces: [['pale', side(-1)], ['paint', stripe(-1)]] },
+      { name: 'Driver’s end', at: [L / 2, .6, 0], to: [1.25, 0, 0], pieces: [['paint', end(1)], ['glass', box(.012, .36, .8, L / 2 + .02, .58, 0)], ['lamp', merge([-.33, .33].map((z) => box(.02, .06, .13, L / 2 + .055, .22, z)))]] },
+      { to: [-1.25, 0, 0], pieces: [['paint', end(-1)], ['tail', merge([-.35, .35].map((z) => box(.02, .06, .1, -L / 2 - .055, .22, z)))]] },
+      { name: 'Seats and poles', at: [.8, .5, 0], to: [0, .22, 0], pieces: [['seat', merge(seats)], ['steel', merge(poles)]] },
+      { name: 'Floor', at: [0, 0, .3], to: [0, -.25, 0], pieces: [['floor', box(L - .02, .05, .92, 0, .015, 0)]] },
+      { name: 'Equipment', at: [0, -.15, .2], to: [0, -.75, 0], pieces: [['dark', merge([box(L - .1, .05, .5, 0, -.04, 0), box(1.1, .22, .7, -.75, -.18, 0), box(.9, .18, .66, .6, -.16, 0), box(.4, .2, .5, 1.4, -.17, 0)])]] },
+      { name: 'Wheels and motors', at: [2.5, -.34, .3], to: [0, -1.3, 0], pieces: [['steel', merge([...a.steel, ...b.steel])], ['dark', merge([...a.dark, ...b.dark])]] },
+    ], m);
+  }
+
+  // Shared station pieces. Everything here is typical, not one particular station.
+  const LONG = 8, pole = (r, h, x, y, z) => new T.CylinderGeometry(r, r, h, 10).translate(x, y + h / 2, z);
+  const ramp = (x0, y0, x1, y1, z, w = .16) => { const l = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0); return { step: new T.BoxGeometry(l, .05, w * .62).rotateZ(a).translate((x0 + x1) / 2, (y0 + y1) / 2, z), rail: merge([-1, 1].map((s) => new T.BoxGeometry(l, .13, .025).rotateZ(a).translate((x0 + x1) / 2, (y0 + y1) / 2 + .07, z + s * w / 2))) }; };
+  const track = (z, y) => ({ bed: box(LONG, .08, .62, 0, y, z), tie: merge(Array.from({ length: 40 }, (_, i) => box(.07, .03, .46, (i - 19.5) * .2, y + .05, z))), rail: merge([-.15, .15].map((d) => box(LONG, .045, .022, 0, y + .085, z + d))) });
+  // A short train in the line's color, to sit on a track.
+  const train = (z, y, color) => { const paint = std(color), P = (n, l) => (n - .5) * l; return [['pale', merge([0, 1, 2].map((i) => box(2.3, .36, .44, P(i, 2.42) - 1.2, y + .28, z)))], [paint, merge([0, 1, 2].map((i) => box(2.31, .07, .447, P(i, 2.42) - 1.2, y + .19, z)))], ['dark', merge([0, 1, 2].flatMap((i) => [box(2.1, .12, .446, P(i, 2.42) - 1.2, y + .35, z), box(2.2, .08, .36, P(i, 2.42) - 1.2, y + .07, z)]))]]; };
+  const pylon = (x, y, z, colors) => [['bronze', box(.13, .82, .13, x, y + .41, z)], ['white', merge([box(.134, .11, .08, x, y + .7, z), box(.08, .11, .134, x, y + .7, z)])], ...colors.map((c, i) => [std(c), box(.137, .035, .137, x, y + .58 - i * .042, z)])];
+  const trees = (list, y) => [['bronze', merge(list.map(([x, z]) => pole(.022, .24, x, y, z)))], ['leaf', merge(list.map(([x, z], i) => new T.IcosahedronGeometry(.17 + (i % 3) * .03, 1).translate(x, y + .38, z)))]];
+  const lights = (y, zs) => merge(zs.flatMap((z) => Array.from({ length: 20 }, (_, i) => box(.07, .012, .035, (i - 9.5) * .4, y, z))));
+
+  function under(colors) {
+    const m = paints(colors[0]), S = 2.35, a = ramp(-3.1, 1.2, -1.2, S, -.14), a2 = ramp(-3.1, 1.2, -1.2, S, .14), b = ramp(-1.9, .3, -.4, 1.1, 0, .2), tracks = [-1.02, 1.02].map((z) => track(z, 0));
+    const shell = new T.CylinderGeometry(1.56, 1.56, LONG, 48, 1, true, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).rotateY(Math.PI / 2).scale(1, 1.2, 1), ribs = Models.vault().rotateY(Math.PI / 2).scale(LONG, 1.86, 1.55), glassy = std('#d9d5cc', { transparent: true, opacity: .34, roughness: .9, metalness: 0, depthWrite: false, side: T.DoubleSide });
+    return assemble([
+      { name: 'Street', at: [2.4, S, .9], to: [0, 1.95, 0], pieces: [['stone', merge([box(LONG, .1, 1.05, 0, S, -1.15), box(LONG, .1, .95, 0, S, 1.2), box(1.1, .1, .75, -3.45, S, .1), box(4.95, .1, .75, 1.52, S, .1)])], ['road', box(LONG, .02, .72, 0, S + .055, 1.05)], ['white', merge(Array.from({ length: 14 }, (_, i) => box(.24, .006, .025, (i - 6.5) * .58, S + .068, 1.05)))], ['grass', box(4.4, .02, .5, 1.5, S + .055, -1.25)], ...trees([[-.2, -1.25], [.9, -1.3], [2, -1.2], [3.1, -1.3], [3.6, .3], [2.4, .32]], S + .05)] },
+      { name: 'Entrance', at: [-2.3, S + .62, .1], to: [0, 2.35, 0], pieces: [['glass', new T.CylinderGeometry(.5, .5, 1.7, 24, 1, true, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).rotateY(Math.PI / 2).translate(-2.05, S + .2, .05)], ['steel', merge([0, 1, 2, 3].map((i) => new T.TorusGeometry(.5, .016, 6, 24, Math.PI).rotateY(Math.PI / 2).translate(-2.88 + i * .56, S + .2, .05)))], ...pylon(-.75, S + .05, .62, colors)] },
+      { name: 'Escalators', at: [-2.1, 1.85, .2], to: [0, 1.25, 0], pieces: [['dark', merge([a.step, a2.step])], ['steel', merge([a.rail, a2.rail])]] },
+      { name: 'Vaulted ceiling', at: [2.6, 1.5, .9], to: [0, 1.0, 0], pieces: [[glassy, shell], ['stone', ribs]] },
+      { name: 'Mezzanine and fare gates', at: [-3, 1.15, .5], to: [0, .1, 0], pieces: [['stone', merge([box(1.9, .07, 1.5, -3.05, 1.1, 0)])], ['bronze', merge([box(1.9, .16, .03, -3.05, 1.2, .74), box(1.9, .16, .03, -3.05, 1.2, -.74)])], ['steel', merge([-.5, -.3, -.1, .1, .3, .5].map((z) => box(.26, .17, .06, -2.7, 1.22, z)))], ['glass', box(.24, .32, .24, -3.5, 1.3, .4)]] },
+      { to: [0, -.35, 0], pieces: [['dark', b.step], ['steel', b.rail]] },
+      { name: 'Platform', at: [2.3, .3, .3], to: [0, -.75, 0], pieces: [['stone', box(LONG, .2, 1.26, 0, .18, 0)], ['tile', box(LONG, .012, 1.02, 0, .287, 0)], ['lamp', lights(.29, [-.57, .57])], ['stone', merge([-.1, 1.2, 2.5, 3.6].map((x) => box(.5, .09, .16, x, .37, 0)))], ['bronze', merge([.5, 1.85, 3.1].map((x) => box(.1, .55, .1, x, .56, 0)))]] },
+      { name: 'Trains', at: [1.8, .3, 1.2], to: [0, -.75, 1.0], pieces: train(1.02, .06, colors[0]) }, { to: [0, -.75, -1.0], pieces: train(-1.02, .06, colors[1] ?? colors[0]) },
+      { name: 'Tracks', at: [-2.4, 0, 1.1], to: [0, -1.75, 0], pieces: [['stone', box(LONG, .08, 3.1, 0, -.08, 0)], ['dark', merge(tracks.map((t) => t.bed))], ['bronze', merge(tracks.map((t) => t.tie))], ['steel', merge(tracks.map((t) => t.rail))]] },
+    ], m);
+  }
+  function above(colors) {
+    const m = paints(colors[0]), D = 1.35, a = ramp(-1.7, .1, .1, D + .1, -.12), a2 = ramp(-1.7, .1, .1, D + .1, .12), tracks = [-1.02, 1.02].map((z) => track(z, D - .1));
+    const roof = Models.canopy().rotateY(Math.PI / 2).scale(LONG * .95, .92, .85).translate(0, D + .1, 0);
+    return assemble([
+      { name: 'Canopy', at: [2, D + 1, .4], to: [0, 1.5, 0], pieces: [['stone', roof]] },
+      { name: 'Platform', at: [2.3, D + .1, .4], to: [0, .55, 0], pieces: [['stone', merge([box(2.2, .2, 1.26, -2.9, D + .06, 0), box(3.9, .2, 1.26, 2.05, D + .06, 0), box(1.9, .2, .42, -.85, D + .06, .42), box(1.9, .2, .42, -.85, D + .06, -.42)])], ['tile', merge([box(2.2, .012, 1.02, -2.9, D + .167, 0), box(3.9, .012, 1.02, 2.05, D + .167, 0)])], ['lamp', lights(D + .17, [-.57, .57])], ['stone', merge([.8, 2, 3.2, -2.6].map((x) => box(.5, .09, .16, x, D + .24, 0)))], ['bronze', merge([1.4, 2.6].map((x) => box(.1, .5, .1, x, D + .42, 0)))]] },
+      { name: 'Trains', at: [1.8, D + .2, 1.2], to: [0, .35, 1.1], pieces: train(1.02, D - .04, colors[0]) }, { to: [0, .35, -1.1], pieces: train(-1.02, D - .04, colors[1] ?? colors[0]) },
+      { name: 'Tracks', at: [-2.6, D - .1, 1.1], to: [0, -.2, 0], pieces: [['dark', merge(tracks.map((t) => t.bed))], ['bronze', merge(tracks.map((t) => t.tie))], ['steel', merge(tracks.map((t) => t.rail))]] },
+      { name: 'Escalators', at: [-.8, .8, .2], to: [0, -.55, 0], pieces: [['dark', merge([a.step, a2.step])], ['steel', merge([a.rail, a2.rail])]] },
+      { name: 'Columns and beams', at: [2.7, .7, 1], to: [0, -.95, 0], pieces: [['stone', merge([-3, 1.1, 3.1].flatMap((x) => [box(.32, 1.05, .3, x, .55, 1.02), box(.32, 1.05, .3, x, .55, -1.02), box(.4, .12, 2.7, x, D - .24, 0)]))]] },
+      { name: 'Entrance and street', at: [-2.4, .1, .8], to: [0, -1.55, 0], pieces: [['stone', box(LONG, .08, 3.3, 0, 0, 0)], ['road', box(LONG, .02, .6, 0, .045, 1.3)], ['steel', merge([-.45, -.27, -.09, .09, .27, .45].map((z) => box(.26, .17, .06, -2.1, .12, z)))], ['glass', box(.24, .32, .24, -2.8, .2, .35)], ...pylon(-3.5, .04, .75, colors), ...trees([[1.2, -1.35], [2.3, -1.4], [3.4, -1.3], [-1.5, -1.4]], .04)] },
+    ], m);
+  }
+  const KINDS = { car: { build: car, far: 0, y: .35, note: 'Drag to turn it. A simplified model, not a blueprint.' }, under: { build: under, far: 7.4, y: .95, note: 'Drag to turn it. A typical layout; every station is a little different.' }, above: { build: above, far: 5.4, y: .55, note: 'Drag to turn it. A typical layout; every station is a little different.' } };
+
+  // Fills the dialog with one of them, and tidies up when it closes.
+  return function show({ dialog, kind, title, colors, dark, calm }) {
+    const what = KINDS[kind];
+    const canvas = dialog.querySelector('canvas'), tags = dialog.querySelector('.partnames'), slide = dialog.querySelector('input');
+    dialog.querySelector('h2').textContent = title; dialog.querySelector('p').textContent = what.note; tags.replaceChildren();
+    const gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.outputEncoding = T.sRGBEncoding; gl.toneMapping = T.ACESFilmicToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 100), sun = new T.DirectionalLight('#fff', 1.25), parts = what.build(colors);
+    { const room = new T.Scene(); room.background = new T.Color('#767c86'); const lit = (w, h, x, y, z, k) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide })); o.position.set(x, y, z); o.lookAt(0, 0, 0); room.add(o); }; lit(12, 8, 0, 9, 0, 3); lit(4, 8, -10, 3, 5, 2); const pm = new T.PMREMGenerator(gl); scene.environment = pm.fromScene(room, .04).texture; pm.dispose(); }
+    sun.position.set(4, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 26 }); sun.shadow.normalBias = .02; scene.add(sun, new T.HemisphereLight('#fff', '#8890a0', dark ? .35 : .55));
+    for (const p of parts) { scene.add(p.group); if (p.name) { p.tag = document.createElement('span'); p.tag.textContent = p.name; tags.append(p.tag); } }
+    let az = .62, pol = 1.12, want = 1, open = calm ? 1 : 0, w = 0, h = 0, last = performance.now(), grab = null, began = last, near = 1; slide.value = 100;
+    const v = new T.Vector3();
+    slide.oninput = () => { want = slide.value / 100; began = -1e9; };
+    canvas.onpointerdown = (e) => { canvas.setPointerCapture(e.pointerId); grab = [e.clientX, e.clientY]; };
+    canvas.onpointermove = (e) => { if (!grab) return; az -= (e.clientX - grab[0]) * .008; pol = clamp(pol - (e.clientY - grab[1]) * .006, .25, 1.75); grab = [e.clientX, e.clientY]; };
+    canvas.onpointerup = canvas.onpointercancel = () => { grab = null; };
+    canvas.onkeydown = (e) => { const d = { ArrowLeft: [.15, 0], ArrowRight: [-.15, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[e.key]; if (d) { az += d[0]; pol = clamp(pol + d[1], .25, 1.75); e.preventDefault(); } };
+    canvas.onwheel = (e) => { e.preventDefault(); near = clamp(near * Math.exp(e.deltaY * .001), .45, 1.4); };
+    gl.setAnimationLoop((t) => {
+      const dt = Math.min(.1, (t - last) / 1000); last = t; if (canvas.clientWidth !== w || canvas.clientHeight !== h) { w = canvas.clientWidth; h = canvas.clientHeight; gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+      if (t - began > 450) open += (want - open) * (calm ? 1 : 1 - Math.exp(-dt * (began < 0 ? 12 : 3)));
+      const e = ease(clamp(open, 0, 1)), d = (6.2 + 3.4 / Math.min(cam.aspect, 1.6) * 3.1 + e * 2.6 + what.far) * near; for (const p of parts) p.group.position.copy(p.to).multiplyScalar(e);
+      cam.position.set(Math.sin(az) * Math.sin(pol) * d, what.y + Math.cos(pol) * d, Math.cos(az) * Math.sin(pol) * d); cam.lookAt(0, what.y, 0); gl.render(scene, cam);
+      const used = []; for (const p of parts) if (p.tag) { v.set(...p.at).add(p.group.position).project(cam); const x = clamp((v.x + 1) / 2 * w, 60, w - 60); let y = (1 - v.y) / 2 * h; const tw = p.tag.offsetWidth / 2 + 6; for (let n = 0; n < 12; n++) { const hit = used.find((q) => Math.abs(q[0] - x) < q[2] + tw && Math.abs(q[1] - y) < 30); if (!hit) break; y = hit[1] + 31; } used.push([x, y, tw]); p.tag.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; p.tag.style.opacity = clamp((e - .45) * 3, 0, 1); }
+    });
+    dialog.showModal(); canvas.focus();
+    dialog.onclose = () => { gl.setAnimationLoop(null); scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); scene.environment.dispose(); gl.dispose(); gl.forceContextLoss(); canvas.replaceWith(canvas.cloneNode()); };
+  };
+})();
+</script>
 <script>// Sample trains, in the same shape as WMATA's three rail feeds, so the map runs without a key.
 // Headways and speeds here are made up. Nothing in this file is real service.
 'use strict';
@@ -1367,6 +1502,7 @@ async function start() {
   canvas.addEventListener('dblclick', (e) => { quick = performance.now() + 500; zoom(.45, e.clientX, e.clientY); });
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); quick = performance.now() + 400; zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 20 : 1), -120, 120) * (e.ctrlKey ? .012 : .0024)), e.clientX, e.clientY); }, { passive: false });
   addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return;
     if (e.target !== canvas && e.target !== document.body || e.metaKey || e.ctrlKey || e.altKey) return;
     const step = goal.d * .08, m = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
     if (m) { following = false; const c = Math.cos(goal.az), s = Math.sin(goal.az); goal.x += m[0] * c + m[1] * s; goal.z += m[1] * c - m[0] * s; bound(); }
@@ -1393,7 +1529,7 @@ async function start() {
   function say(text, ms = 1800) { const h = $('hint'); h.textContent = text; h.hidden = false; h.className = 'toast'; clearTimeout(toast); toast = setTimeout(() => { h.hidden = true; }, ms); }
   const clockText = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }), tick = () => { $('clock').textContent = clockText.format(new Date()); }; tick(); setInterval(tick, 5000);
   $('tilt').onclick = () => { if (goal.pol < .1) goal.pol = home().pol; else { goal.pol = 0; goal.az = 0; riding = false; goal.y = 0; } showTilt(); };
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.activeElement !== $('search')) select(null); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]') && document.activeElement !== $('search')) select(null); });
 
   // ---------- Live data ----------
   const sample = createDemo(net);
@@ -1554,6 +1690,9 @@ async function start() {
   let held = false, late = false; // a redraw waits while a finger is down, so taps are never lost
   $('sheet').addEventListener('pointerdown', () => { held = true; });
   for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => { if (held) setTimeout(() => { held = false; if (late && chosen) { late = false; drawSheet(); } }, 80); });
+  // The exploding view: a train car or a station pulled into its pieces.
+  const apart = (text, what) => { const b = el('button', 'plain boxed', text); b.onclick = () => Parts({ dialog: $('parts'), dark: sky.dark, calm: calm.matches, ...what }); return b; };
+  $('partsclose').onclick = () => $('parts').close();
   let tab = 'trains';
   function drawSheet() {
     if (held && !$('sheet').hidden) { late = true; return; }
@@ -1574,6 +1713,7 @@ async function start() {
         const facts = [t.knownCars ? `${t.knownCars} cars` : '', `Train ${t.number}`, t.held >= 60 ? `Here for ${Math.round(t.held / 60)} min` : ''].filter(Boolean).join(' · '); body.push(el('p', 'small', facts));
         const b = el('button', 'go', riding ? 'Stop riding' : 'Ride along');
         b.onclick = () => board(!riding); body.push(b);
+        body.push(apart('Take a car apart', { kind: 'car', title: `A ${lines.get(t.line).name} Line car`, colors: [lines.get(t.line).color] }));
         { const g = el('button', 'plain', `All ${lines.get(t.line).name} Line trains`); g.onclick = () => pickLine(t.line); body.push(g); }
         if (!following) { const f = el('button', 'plain', 'Follow from above'); f.onclick = () => { following = true; goal.d = Math.min(goal.d, 60); drawSheet(); }; body.push(f); }
       }
@@ -1594,7 +1734,8 @@ async function start() {
       }
     } else {
       const p = chosen.place; h.textContent = p.name; const lv = p.stops.map((s) => s.level); sub.append(dots(p.lines), Math.max(...lv) < -.3 ? 'Underground' : Math.min(...lv) < -.3 ? 'Elevated and underground' : Math.max(...lv) > .3 ? 'Elevated' : 'At ground level');
-      const list = arrivals?.place === p ? arrivals.list : null;
+      const list = arrivals?.place === p ? arrivals.list : null, under = Math.min(...lv) < -.3;
+      body.push(apart('Open up a station', { kind: under ? 'under' : 'above', title: under ? 'Inside an underground station' : 'Inside an outdoor station', colors: p.lines.map((l) => lines.get(l).color) }));
       body.push(el('h3', '', demo ? 'Next trains (sample)' : 'Next trains'));
       if (arrivals?.place === p && arrivals.failed) body.push(el('p', '', 'Arrival times are unavailable right now. Trying again.'));
       else if (!list) body.push(el('p', '', 'Loading arrival times'));
@@ -1796,6 +1937,7 @@ async function start() {
     if (areas.size > 400) for (const [k, q] of areas) if (!q.on && !q.wide) { q.n.remove(); areas.delete(k); }
   }
   function frame(t) {
+    if ($('parts').open) { last = t; return; } // the map rests while something is taken apart
     const dt = Math.min(.1, (t - last) / 1000); last = t; size.t.value = calm.matches ? 0 : t / 1000;
     const f = following && trains.get(chosen?.train);
     if (f?.pos) { goal.x = f.pos[0]; goal.y = f.pos[1]; goal.z = f.pos[2]; if (riding) { let turn = f.head + swing - goal.az; turn -= Math.round(turn / (Math.PI * 2)) * Math.PI * 2; goal.az += turn * Math.min(1, dt * 2.5); } }
