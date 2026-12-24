@@ -776,7 +776,7 @@ const createCity = (() => {
   return function City({ scene, flat, waterMat, landmarks, narrow, xray, look, sketch, blocks }) {
     // Everything fades by distance from the middle of the view, so squares never pop in.
     const u = { mid: { value: new T.Vector2() }, reach: { value: 0 }, rise: { value: 0 }, tall: { value: 1 }, bold: { value: 0 }, paint: { value: 0 }, near: { value: 0 }, night: { value: 0 } };
-    const inside = 'uniform vec2 mid; uniform float reach, rise, tall, bold, paint, near, night;\nfloat stretch(float y) { float cap = y < .3 ? y : .3 + .3 * (1. - exp((.3 - y) / .3)); return mix(y, cap * clamp(cap / .15, .3, 1.6), bold) * tall; }\n';
+    const inside = 'uniform vec2 mid; uniform float reach, rise, tall, bold, paint, near, night;\nfloat stretch(float y) { return y * tall; }\n';
     const grow = (s) => { Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec2 heart; ${inside} varying vec3 at, face; varying float hue;`)
         .replace('#include <begin_vertex>', `vec2 h = heart + modelMatrix[3].xz; vec3 transformed = position; float up = rise * (1. - smoothstep(reach * .74, reach * .96, distance(h, mid)));
@@ -914,16 +914,22 @@ const createCity = (() => {
       return list.sort((a, b) => gap(a, now.x, now.z) - gap(b, now.x, now.z));
     }
     // The skyline: every city block of the region as one box, about as tall as its real buildings, so the city stands up from any
-    // distance. Heights are stretched when seen from far away. Close up, the real buildings take its place.
+    // distance. Zoomed out, each block takes the average height of its surroundings, so the city is a low, even relief without lone
+    // towers sticking up, and streets of small houses stay flat. Close up, the real buildings take its place.
     const skyline = (() => {
       const bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)), h = bytes(blocks.h), c = bytes(blocks.c), size = blocks.cell / 100, [wx, wz] = flat(blocks.north, blocks.west), at = [];
       for (let i = 0; i < h.length; i++) if (c[i] > (narrow() ? 26 : 18)) at.push(i);
       const geo = new T.BoxGeometry(1, 1, 1).translate(0, .5, 0); { const ix = geo.index.array; geo.setIndex([...ix.slice(0, 18), ...ix.slice(24)]); } // no underside
-      const top = new Float32Array(at.length), m = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ color: '#fff', roughness: .8, ...mask(2, T.AlwaysStencilFunc) }), at.length), m4 = new T.Matrix4(); let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      at.forEach((i, n) => { const w = size * (.5 + .42 * Math.sqrt(Math.min(1, c[i] / 110))), x = wx + ((i % blocks.nx) + .5) * size + (rand() - .5) * (size - w), z = wz + (Math.floor(i / blocks.nx) + .5) * size + (rand() - .5) * (size - w); top[n] = h[i] / 200; m4.makeScale(w, 1, w * (.8 + rand() * .2)).setPosition(x, 0, z); m.setMatrixAt(n, m4); });
-      geo.setAttribute('top', new T.InstancedBufferAttribute(top, 1));
-      const stand = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float top; ${inside} varying vec3 box;`)
-        .replace('#include <begin_vertex>', `vec2 h = instanceMatrix[3].xz; float clear = rise > .001 ? smoothstep(reach * .72, reach * .95, distance(h, mid)) : 1.; vec3 transformed = position; transformed.y *= stretch(top) * clear; box = vec3(normal.y, position.y, top); if (clear < .01) transformed = vec3(0., -1e4, 0.);`); };
+      function blur(h, c) { // average height of the blocks around each one, closest counting most
+        const nx = blocks.nx, ny = h.length / nx, R = 4, g = Array.from({ length: R * 2 + 1 }, (_, k) => Math.exp(-((k - R) ** 2) / 7)); let a = Float32Array.from(h, (v, i) => v * c[i]), b = Float32Array.from(c);
+        for (const [dx, dy] of [[1, 0], [0, 1]]) [a, b] = [a, b].map((v) => v.map((_, i) => { const x = i % nx, y = i / nx | 0; let s = 0; for (let k = -R; k <= R; k++) { const p = x + dx * k, q = y + dy * k; if (p >= 0 && p < nx && q >= 0 && q < ny) s += v[q * nx + p] * g[k + R]; } return s; }));
+        return a.map((v, i) => v / (b[i] || 1));
+      }
+      const top = new Float32Array(at.length), soft = new Float32Array(at.length), wide = blur(h, c), m = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ color: '#fff', roughness: .8, ...mask(2, T.AlwaysStencilFunc) }), at.length), m4 = new T.Matrix4(); let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      at.forEach((i, n) => { const w = size * (.5 + .42 * Math.sqrt(Math.min(1, c[i] / 110))), x = wx + ((i % blocks.nx) + .5) * size + (rand() - .5) * (size - w), z = wz + (Math.floor(i / blocks.nx) + .5) * size + (rand() - .5) * (size - w); top[n] = h[i] / 200; soft[n] = wide[i] / 200; m4.makeScale(w, 1, w * (.8 + rand() * .2)).setPosition(x, 0, z); m.setMatrixAt(n, m4); });
+      geo.setAttribute('top', new T.InstancedBufferAttribute(top, 1)); geo.setAttribute('soft', new T.InstancedBufferAttribute(soft, 1));
+      const stand = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float top, soft; ${inside} varying vec3 box;`)
+        .replace('#include <begin_vertex>', `vec2 h = instanceMatrix[3].xz; float clear = rise > .001 ? smoothstep(reach * .72, reach * .95, distance(h, mid)) : 1.; vec3 transformed = position; float tops = mix(top, soft * 1.15 + min(top, .4) * .12, bold); clear *= mix(1., smoothstep(.065, .125, soft), bold); transformed.y *= stretch(tops) * clear; box = vec3(normal.y, position.y, tops); if (clear < .01) transformed = vec3(0., -1e4, 0.);`); };
       m.material.onBeforeCompile = (s) => { stand(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${inside} varying vec3 box;`)
         .replace('#include <color_fragment>', '#include <color_fragment>\nfloat big = smoothstep(.05, .3, box.z); diffuseColor.rgb *= mix(.9, 1.08, big) * (box.x > .5 ? 1. : .72 + .22 * box.y);')
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vec3(1., .72, .4) * night * (box.x > .5 ? .015 + .03 * big : (.03 + .24 * big) * (.25 + .75 * box.y));'); };
@@ -969,7 +975,7 @@ const createCity = (() => {
         const gapAt = list.reduce((m, q) => q.done ? m : Math.min(m, gap(q, now.x, now.z)), far), k = 1 - Math.exp(-dt * 4);
         const goal = on ? gapAt : 0; u.reach.value += (goal - u.reach.value) * (goal < u.reach.value ? Math.min(1, k * 2) : k);
         shown = u.reach.value < 1 ? 0 : 1 - smooth(110, 165, now.d);
-        u.paint.value = shown; sunk += ((below ? 0 : 1) - sunk) * k; u.rise.value = u.reach.value < 1 ? 0 : (1 - smooth(115, 165, now.d)) * sunk; { const up = smooth(.08, .45, now.pol); u.tall.value = .02 + up * Math.max(1, now.d < 290 ? (now.d - 14) / 14 : 19.7 + (now.d - 290) / 70); u.bold.value = smooth(60, 160, now.d); } // far away, heights are stretched, tall ones most // buildings bow down over a train in a tunnel u.near.value = riding ? now.d * .97 : now.d * .25;
+        u.paint.value = shown; sunk += ((below ? 0 : 1) - sunk) * k; u.rise.value = u.reach.value < 1 ? 0 : (1 - smooth(115, 165, now.d)) * sunk; { const up = smooth(.08, .45, now.pol); u.tall.value = .02 + up * (1 + Math.max(0, now.d - 28) / 48); u.bold.value = smooth(60, 160, now.d); } // far away, heights are stretched a little // buildings bow down over a train in a tunnel u.near.value = riding ? now.d * .97 : now.d * .25;
         u.night.value = look.night; walls.color.copy(look.wall); skyline.material.color.copy(look.wall); skyline.material.envMapIntensity = look.env; skyline.castShadow = !narrow() && !this.light; skyline.visible = now.d > 8 && sunk > .5 && u.tall.value > .1; leaves.color.copy(look.tree); walls.envMapIntensity = look.env; leaves.envMapIntensity = look.env * .6;
         for (const m of [green, wideGreen]) m.color.copy(look.green); for (const m of [road, wideRoad]) m.color.copy(look.road); town.color.copy(look.town);
         for (const m of [closeWater, wideWater]) { m.color.copy(look.water); m.envMapIntensity = waterMat.envMapIntensity; }
