@@ -47,7 +47,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 #labels .area { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
 #labels .area.on { opacity: .85; }
 
-.pylon, #sheet, .tools, #notice, #hint, #dial, #gate { background: var(--panel); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); transition: background .8s, color .8s; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.pylon, #sheet, .tools, .bar, #notice, #hint, #dial, #gate { background: var(--panel); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); transition: background .8s, color .8s; border: 1px solid var(--line); box-shadow: var(--shadow); }
 .pylon { position: fixed; left: 24px; top: 24px; width: 312px; border-radius: 16px; }
 .head { padding: 22px 24px 16px; }
 h1 { margin: 0; font-size: 32px; line-height: 1; font-weight: 600; letter-spacing: -.025em; }
@@ -66,25 +66,25 @@ h1 { margin: 0; font-size: 32px; line-height: 1; font-weight: 600; letter-spacin
 #results { list-style: none; margin: -8px 24px 18px; padding: 4px; max-height: 264px; overflow-y: auto; border-radius: 10px; background: var(--well); scrollbar-width: thin; scrollbar-color: var(--soft) transparent; }
 #results li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 6px 12px; cursor: pointer; border-radius: 10px; }
 #results li[aria-selected=true], #results li:hover { background: var(--lift); }
-#lines { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0 16px; }
-#lines button { height: 62px; display: grid; place-content: center; justify-items: center; line-height: 1.15; border-radius: 12px; transition: opacity .3s, background .3s; font-variant-numeric: tabular-nums; }
-#lines b { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 600; color: var(--i); background: var(--c); transition: transform .3s; }
-#lines small { margin-top: 6px; font-size: 14px; color: var(--soft); }
-#lines button:hover b, #lines [aria-pressed=true] b { transform: scale(1.12); }
-#lines.one button:not([aria-pressed=true]) { opacity: .35; }
-.depth { display: flex; align-items: center; gap: 16px; margin: 10px 24px 0; padding: 4px 0 8px; border-top: 1px solid var(--line); font-size: 15px; color: var(--soft); }
-#depth { flex: 1; height: 44px; margin: 0; background: none; appearance: none; cursor: pointer; }
+#lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 12px 16px 0; border-top: 1px solid var(--line); }
+#lines button { height: 50px; padding: 0 8px; display: flex; align-items: center; gap: 12px; line-height: 1.2; font-weight: 500; border-radius: 10px; transition: opacity .3s, background .3s; font-variant-numeric: tabular-nums; }
+#lines b { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 600; color: var(--i); background: var(--c); }
+#lines small { display: block; font-size: 14px; font-weight: 400; color: var(--soft); }
+#lines button:hover, #lines [aria-pressed=true] { background: var(--lift); }
+#lines.one button:not([aria-pressed=true]) { opacity: .45; }
+.depth { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 14px; }
+#depth { flex: none; width: 110px; height: 44px; margin: 0; background: none; appearance: none; cursor: pointer; }
 #depth::-webkit-slider-runnable-track { height: 2px; background: var(--soft); border-radius: 2px; }
 #depth::-moz-range-track { height: 2px; background: var(--soft); border-radius: 2px; }
 #depth::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -10px; border-radius: 50%; background: var(--strong); }
 #depth::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: var(--strong); }
 
-#ride { width: calc(100% - 48px); margin: 4px 24px 24px; display: block; }
+#ride { width: calc(100% - 48px); margin: 14px 24px 24px; display: block; }
 
 .dots { display: inline-flex; gap: 6px; flex: none; }
 .dot { flex: none; display: inline-grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; color: var(--i); font-size: 13px; font-weight: 500; line-height: 1; background: var(--c); }
 
-#sheet { position: fixed; right: 24px; top: 24px; width: 348px; max-height: calc(100% - 440px); min-height: 200px; overflow-y: auto; border-radius: 16px; padding: 24px; animation: rise .5s cubic-bezier(.16,.9,.2,1); scrollbar-width: thin; scrollbar-color: var(--soft) transparent; }
+#sheet { position: fixed; right: 104px; top: 24px; width: 348px; max-height: calc(100% - 72px); min-height: 200px; overflow-y: auto; border-radius: 16px; padding: 24px; animation: rise .5s cubic-bezier(.16,.9,.2,1); scrollbar-width: thin; scrollbar-color: var(--soft) transparent; }
 @keyframes rise { from { transform: translateY(18px); opacity: 0; } }
 #sheet header, #gate header { display: flex; align-items: start; gap: 12px; justify-content: space-between; }
 #sheet h2, #gate h2 { margin: 0; font-size: 25px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
@@ -110,21 +110,45 @@ h1 { margin: 0; font-size: 32px; line-height: 1; font-weight: 600; letter-spacin
 .go:disabled { opacity: .6; }
 .plain { width: 100%; min-height: 44px; margin-top: 6px; text-align: center; border-radius: 8px; }
 
-#dial { position: fixed; right: 24px; bottom: 330px; width: 64px; height: 64px; border-radius: 50%; touch-action: none; cursor: grab; }
+#dial { position: fixed; right: 24px; bottom: 372px; width: 64px; height: 64px; border-radius: 50%; touch-action: none; cursor: grab; }
 #needle { position: absolute; inset: 0; display: block; }
 #needle b { position: absolute; left: 0; right: 0; top: 5px; text-align: center; font-size: 14px; line-height: 1; font-weight: 500; }
 #needle i { position: absolute; left: 50%; top: 21px; width: 8px; height: 30px; margin-left: -4px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: linear-gradient(#e0453a 50%, var(--soft) 50%); }
-.tools { position: fixed; right: 30px; bottom: 24px; width: 52px; padding: 4px; display: grid; border-radius: 12px; }
-.tools button { width: 42px; height: 46px; display: grid; place-items: center; font-size: 15px; border-radius: 21px; }
-
+.bar { position: fixed; right: 30px; bottom: 24px; width: 52px; padding: 4px; display: grid; border-radius: 12px; }
+.bar > button { width: 42px; height: 46px; display: grid; place-items: center; border-radius: 10px; }
+.bar > button:hover, body.more #more { background: var(--lift); }
+.tools { position: fixed; right: 96px; bottom: 40px; width: 290px; padding: 6px; display: none; border-radius: 14px; }
+body.more .tools { display: block; animation: rise .25s ease-out; }
+.tools button { width: 100%; height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 0 14px; border-radius: 10px; }
+.tools em { font-style: normal; color: var(--soft); }
 #notice { position: fixed; left: 24px; bottom: 24px; max-width: min(440px, calc(100% - 120px)); margin: 0; padding: 10px 18px; font-size: 15px; border-radius: 8px; }
-#notice button { text-decoration: underline; text-underline-offset: 4px; min-height: 32px; color: var(--soft); }
+#notice { display: flex; align-items: center; gap: 16px; padding-right: 8px; }
+#notice button { flex: none; min-height: 44px; padding: 0 18px; border-radius: 8px; font-weight: 600; color: var(--onstrong); background: var(--strong); }
 #credit { position: fixed; right: 96px; bottom: 8px; margin: 0; padding: 2px 8px; border-radius: 4px; font-size: 12px; color: var(--soft); background: var(--panel); }
 #credit a { color: inherit; }
 #hint.toast { animation: none; }
 #hint { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 180px); margin: 0; padding: 11px 22px; border-radius: 8px; font-size: 16px; animation: fade 1s 3s both; pointer-events: none; }
-.bar, .grip, .tools .t { display: none; }
-.tools b { font-weight: 400; }
+.grip { display: none; }
+#back { position: fixed; left: calc(50% - 40px); top: 24px; transform: translateX(-50%); height: 44px; padding: 0 20px; border-radius: 22px; font-weight: 600; background: var(--solid); border: 1px solid var(--line); box-shadow: var(--shadow); }
+#back:hover { color: var(--soft); }
+.how { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 6px 0 0; padding: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+.how dd { margin: 0; color: var(--ink); }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 3px; border-radius: 10px; background: var(--well); }
+.tabs button { height: 40px; text-align: center; border-radius: 8px; }
+.tabs [aria-pressed=true] { color: var(--ink); font-weight: 600; background: var(--solid); box-shadow: 0 1px 3px #0003; }
+.pick { list-style: none; margin: 0 -10px; padding: 0; }
+#sheet .sub + .pick { margin-top: 10px; }
+.pick button { width: 100%; min-height: 44px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 8px; }
+.pick button:hover { background: var(--lift); }
+.pick small { flex: none; font-size: 15px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.steps { margin: 14px 0 12px; padding: 0; list-style: none; counter-reset: s; }
+.steps li { counter-increment: s; position: relative; padding: 5px 0 5px 38px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 4px; width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 600; background: var(--lift); }
+#gate:focus { outline: none; }
+#labels .badge.far { z-index: -1; }
+.far b { left: -7px; top: -7px; width: 14px; height: 14px; font-size: 0; box-shadow: 0 0 0 2px #fff, 0 2px 5px #0006; }
+.far b::after { display: none; }
+#labels .here { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #1a73e8; box-shadow: 0 0 0 3px #fff, 0 0 0 12px #1a73e840; }
 #gate.blocked #ask { display: none; }
 #gate.blocked #gripe { color: var(--ink); font-size: 16px; margin-top: 14px; }
 @keyframes fade { from { opacity: 0; } }
@@ -138,7 +162,7 @@ h1 { margin: 0; font-size: 32px; line-height: 1; font-weight: 600; letter-spacin
 #gate .fine { font-size: 15px; color: var(--soft); }
 #gate a { color: inherit; text-underline-offset: 3px; }
 
-body:has(#notice:not([hidden])) #hint { bottom: 84px; }
+body:has(#notice:not([hidden])) #hint { bottom: 100px; }
 /* Phones: the map fills the screen, search on top, one bar at the bottom, everything else on request. */
 @media (max-width: 720px), (max-height: 500px) {
   :root { --t: max(10px, env(safe-area-inset-top)); --b: max(12px, env(safe-area-inset-bottom)); --l: max(12px, env(safe-area-inset-left)); --r: max(12px, env(safe-area-inset-right)); }
@@ -154,23 +178,18 @@ body:has(#notice:not([hidden])) #hint { bottom: 84px; }
   .pylon:has(#search:focus) #search { padding-right: 16px; }
   #results { margin: 8px 0 0; max-height: 42dvh; border-radius: 16px; background: var(--solid); box-shadow: var(--shadow); }
   .pylon:has(#results:not([hidden])) #lines, body.open #lines { display: none; }
-  #lines { display: flex; justify-content: space-between; margin-top: 6px; padding: 0; }
-  #lines button { width: 44px; height: 44px; }
+  #lines { display: flex; justify-content: space-between; margin-top: 6px; padding: 0; border: 0; }
+  #lines button { width: 44px; height: 44px; padding: 0; justify-content: center; background: none !important; }
+  #lines [aria-pressed=true] b { transform: scale(1.15); }
   #lines b { width: 34px; height: 34px; font-size: 13px; box-shadow: 0 0 0 2px var(--solid), var(--shadow); }
-  #lines small, #dial { display: none; }
-  .bar { position: fixed; left: var(--l); right: var(--r); bottom: var(--b); max-width: 420px; display: flex; gap: 10px; align-items: center; }
+  #lines span, #dial, #zin, #zout, #left, #right, #flat, #back, .how { display: none; }
+  .bar { left: var(--l); right: var(--r); bottom: var(--b); width: auto; max-width: 420px; padding: 0; display: flex; gap: 8px; align-items: center; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .bar #ride { flex: 1; width: auto; height: 50px; margin: 0; border-radius: 25px; box-shadow: var(--shadow); }
   .bar #ride:disabled { opacity: 1; color: var(--soft); background: var(--solid); }
-  #whole, #more { flex: none; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: var(--solid); box-shadow: var(--shadow); }
+  #near, #home, #more { flex: none; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: var(--solid); box-shadow: var(--shadow); }
   body.more #more { color: var(--onstrong); background: var(--strong); }
-  .tools { display: none; left: var(--l); right: var(--r); bottom: calc(var(--b) + 60px); width: auto; max-width: 420px; padding: 6px; border-radius: 20px; background: var(--solid); }
-  body.more .tools { display: block; animation: rise .25s ease-out; }
-  .tools button { width: 100%; height: 48px; display: flex; gap: 14px; align-items: center; padding: 0 14px; font-size: 16px; border-radius: 14px; }
-  .tools b { width: 20px; text-align: center; font-size: 14px; font-weight: 600; }
-  .tools .t { display: inline; }
-  #zin, #zout, #home { display: none !important; }
-  .depth { margin: 0; padding: 0 14px; border-top: 0; font-size: 16px; color: var(--ink); }
-  .bar, .tools, #whole { user-select: none; -webkit-user-select: none; }
+  .tools { left: var(--l); right: var(--r); bottom: calc(var(--b) + 60px); width: auto; max-width: 420px; border-radius: 20px; background: var(--solid); }
+  .bar, .tools { user-select: none; -webkit-user-select: none; }
   #sheet { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-width: 520px; min-height: 0; max-height: 46dvh; padding: 22px 20px calc(var(--b) + 4px); border-radius: 22px 22px 0 0; border-width: 1px 0 0; animation: rise .3s ease-out; }
   #sheet.low { max-height: calc(104px + env(safe-area-inset-bottom)); overflow: hidden; }
   #sheet .go { display: inline-block; width: 50%; height: 48px; margin-top: 10px; }
@@ -196,9 +215,10 @@ body:has(#notice:not([hidden])) #hint { bottom: 84px; }
   body.open #credit { bottom: calc(var(--sheet, 0px) + 6px); }
   body.more #credit { display: none; }
   body.open .bar, body.open .tools, body.open #notice { display: none; }
-  #notice { left: var(--l); right: var(--r); bottom: calc(var(--b) + 76px); max-width: 420px; padding: 8px 16px; font-size: 14px; border-radius: 14px; }
+  #notice { left: var(--l); right: var(--r); bottom: calc(var(--b) + 76px); max-width: 420px; justify-content: space-between; padding: 6px 6px 6px 16px; font-size: 14px; border-radius: 16px; }
   #hint { left: 50%; transform: translateX(-50%); bottom: calc(var(--b) + 76px); max-width: calc(100% - 32px); font-size: 14px; padding: 9px 16px; border-radius: 20px; }
-  body:has(#notice:not([hidden])) #hint:not(.toast), body.open #hint:not(.toast) { display: none; }
+  body:has(#notice:not([hidden])) #hint { bottom: calc(var(--b) + 146px); }
+  body.open #hint:not(.toast) { display: none; }
   body.open #hint { bottom: calc(var(--sheet, 0px) + 28px); }
   body.more #notice, body.more #hint:not(.toast) { display: none; }
   body.more #hint { bottom: auto; top: calc(var(--t) + 108px); }
@@ -217,7 +237,8 @@ body:has(#notice:not([hidden])) #hint { bottom: 84px; }
   body.open #credit { bottom: var(--b); }
   #credit { bottom: var(--b); }
 }
-@media (min-height: 501px) and (max-height: 820px) and (min-width: 721px) { #sheet { max-height: calc(100% - 48px); right: 104px; } }
+@media (min-width: 721px) and (min-height: 501px) { .onphone, #home { display: none !important; } }
+@media (min-width: 721px) and (max-width: 1060px) { #back { top: auto; bottom: 90px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -232,49 +253,59 @@ body:has(#notice:not([hidden])) #hint { bottom: 84px; }
   </div>
   <div class="find">
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg>
-    <input id="search" type="search" placeholder="Find a station" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-label="Find a station">
+    <input id="search" type="search" placeholder="Find a station or line" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-label="Find a station or line">
   </div>
-  <ul id="results" role="listbox" aria-label="Stations" hidden></ul>
+  <ul id="results" role="listbox" aria-label="Stations and lines" hidden></ul>
   <div id="lines" role="group" aria-label="Show one line"></div>
-  <label class="depth"><span>Depth</span><input id="depth" type="range" min="0" max="130" value="50"></label>
   <button id="ride" class="go" disabled>Ride a train</button>
 </header>
 
 <aside id="sheet" aria-live="polite" hidden></aside>
 
 <button id="dial" aria-label="Turn the model. Drag to turn and tilt, click to face north."><span id="needle"><b>N</b><i></i></span></button>
-<p id="hint">Drag to move, or drag the compass to turn. Tap a train to ride it.</p>
+<p id="hint"></p>
 
-<div class="bar">
-  <button id="whole" aria-label="Show the whole system"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
-  <button id="more" aria-label="Map settings" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 20 20"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg></button>
+<button id="back" hidden>Back to the whole map</button>
+
+<div class="bar" role="group" aria-label="View">
+  <button id="zin" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+  <button id="zout" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+  <button id="left" aria-label="Turn left" title="Turn left"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4v4h4M4.6 8A6.5 6.5 0 1 1 4 12"/></svg></button>
+  <button id="right" aria-label="Turn right" title="Turn right"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 4v4h-4M15.4 8A6.5 6.5 0 1 0 16 12"/></svg></button>
+  <button id="flat" title="Flat or 3D view">2D</button>
+  <button id="near" aria-label="Find the closest station to me" title="Closest station to me"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 3 3 8.6l6 2.4 2.4 6z"/></svg></button>
+  <button id="home" aria-label="Show the whole map" title="Whole map"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
+  <button id="more" aria-label="Map settings" title="Settings" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg></button>
 </div>
 
-<div class="tools" id="tools" role="group" aria-label="View">
-  <button id="tilt" aria-label="Switch between 3D and overhead view"><b>2D</b><span class="t">Seen from above</span></button>
-  <button id="zin" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg><span class="t">Zoom in</span></button>
-  <button id="zout" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg><span class="t">Zoom out</span></button>
-  <button id="keys" aria-label="Change the WMATA key" hidden><svg viewBox="0 0 20 20"><circle cx="6.5" cy="13.5" r="3.5"/><path d="m9 11 7.5-7.5M13 7l2.5 2.5"/></svg><span class="t">WMATA key</span></button>
-  <button id="light" data-mode="auto" aria-label="Light: follows the real time in DC. Click to change"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7 6 6M14 14l1.3 1.3M15.3 4.7 14 6M6 14l-1.3 1.3"/></svg><span class="t">Light: real time</span></button>
-  <button id="home" aria-label="Show the whole system"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg><span class="t">Whole map</span></button>
+<div class="tools" id="tools" role="group" aria-label="Map settings">
+  <button id="tilt" class="onphone"><span>View</span><em>3D</em></button>
+  <button id="light" data-mode="auto"><span>Time of day</span><em>Right now</em></button>
+  <label class="depth"><span>Tunnel depth</span><input id="depth" type="range" min="0" max="130" value="50"></label>
+  <button id="keys" hidden><span>Live trains</span><em>Your key</em></button>
+  <dl class="how"><dt>Drag</dt><dd>Move</dd><dt>Scroll or double-click</dt><dd>Zoom</dd><dt>Right-click and drag</dt><dd>Turn and tilt</dd></dl>
 </div>
 
 <p id="notice" hidden></p>
 <p id="credit" hidden><span class="long">City map: </span><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> <span class="long">Data from</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
 
-<dialog id="gate" aria-labelledby="gatetitle">
+<dialog id="gate" tabindex="-1" aria-labelledby="gatetitle">
   <form id="gateform">
-    <header><h2 id="gatetitle">Connect to WMATA</h2><button type="button" id="gateclose" class="close" aria-label="Close"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+    <header><h2 id="gatetitle">See live trains</h2><button type="button" id="gateclose" class="close" aria-label="Close"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
     <div id="ask">
-      <p>Paste your WMATA API key to see live trains. The key stays on this device and goes only to WMATA.</p>
-      <label for="key">API key</label>
-      <input id="key" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <p>Live positions come from WMATA, which runs the Metro. It gives out free keys, and you only need to do this once.</p>
+      <ol class="steps">
+        <li>Sign in at <a href="https://developer.wmata.com/" target="_blank" rel="noopener">developer.wmata.com</a>.</li>
+        <li>On your profile page, press Show next to your key and copy it.</li>
+        <li>Paste it here:</li>
+      </ol>
+      <input id="key" type="text" aria-label="WMATA key" placeholder="Paste your key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <p class="fine">The key stays on this device and goes only to WMATA.</p>
     </div>
     <p id="gripe" role="alert"></p>
     <button id="join" class="go">Show live trains</button>
-    <button type="button" id="sample" class="plain">Look around with sample trains</button>
+    <button type="button" id="sample" class="plain">Keep looking around with sample trains</button>
     <button type="button" id="forget" class="plain" hidden>Remove the saved key</button>
-    <p class="fine">No key yet? Get one free at <a href="https://developer.wmata.com/" target="_blank" rel="noopener">developer.wmata.com</a>.</p>
   </form>
 </dialog>
 
@@ -1005,6 +1036,7 @@ const vault = {
   save(key) { this.key = key; try { key ? localStorage.setItem('wmata-key', key) : localStorage.removeItem('wmata-key'); this.keeps = localStorage.getItem('wmata-key') === key; } catch { this.keeps = false; } },
 };
 if (!PREVIEW) vault.load();
+if (!vault.key) demo = true; // the map opens on sample trains, clearly marked, and the key comes later
 const fault = (code, text) => Object.assign(new Error(text), { code });
 async function ask(name, key) {
   let r;
@@ -1261,18 +1293,24 @@ async function start() {
     cam.lookAt(v.x, v.y, v.z); cam.near = Math.max(.05, v.d * .02); cam.far = v.d * 4 + 600; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   };
   // Keep the point of interest in the part of the screen the panels leave free.
+  const v2p = new THREE.Vector3();
+  function offsets() {
+    const open = !$('sheet').hidden, ox = view.narrow ? (open && view.w > view.h ? 170 : 0) : open ? 58 : -130, oy = !view.narrow || view.w > view.h ? 0 : open ? ($('sheet').offsetHeight - 76) / 2 : -20;
+    return [ox, oy];
+  }
   function center(k) {
-    const open = !$('sheet').hidden, ox = view.narrow ? (open && view.w > view.h ? 170 : 0) : open ? 0 : -150, oy = !view.narrow || view.w > view.h ? 0 : open ? ($('sheet').offsetHeight - 76) / 2 : -20;
+    const [ox, oy] = offsets();
     view.ox += (ox - view.ox) * k; view.oy += (oy - view.oy) * k;
     for (const c of [camera, aim]) c.setViewOffset(view.w, view.h, view.ox, view.oy, view.w, view.h);
   }
-  // On a phone the ride button moves to the bottom bar, and the depth slider to the settings panel.
+  // On a phone the ride button moves to the bottom bar.
   const small = matchMedia('(max-width: 720px), (max-height: 500px)');
-  function dock() { const bar = document.querySelector('.bar'), pylon = document.querySelector('.pylon'), depth = document.querySelector('.depth'); if (small.matches) { bar.prepend($('ride')); $('tools').prepend(depth); } else pylon.append(depth, $('ride')); more(false); }
+  function dock() { const bar = document.querySelector('.bar'); if (small.matches) bar.prepend($('ride')); else document.querySelector('.pylon').append($('ride')); more(false); }
   function more(open) { document.body.classList.toggle('more', open); $('more').setAttribute('aria-expanded', String(open)); }
-  $('more').onclick = () => more(!document.body.classList.contains('more')); $('whole').onclick = () => $('home').click();
+  $('more').onclick = () => more(!document.body.classList.contains('more'));
   function resize() {
     view.w = innerWidth; view.h = innerHeight; if (view.narrow !== small.matches) { view.narrow = small.matches; dock(); }
+    $('search').placeholder = view.w < 370 ? 'Find a station' : 'Find a station or line';
     gl.setSize(view.w, view.h, false);
     camera.aspect = aim.aspect = view.w / view.h; center(1);
   }
@@ -1280,8 +1318,8 @@ async function start() {
   const city = createCity({ scene, flat, waterMat, landmarks, narrow: () => view.narrow, xray, look, sketch });
   Object.assign(goal, home()); Object.assign(now, goal);
   if (!calm.matches) Object.assign(now, { d: goal.d * .5, pol: 1.36, az: goal.az - 1.5 });
-  let intro = calm.matches ? 0 : performance.now() + 4200, touched = performance.now();
-  const awake = (e) => { if (e?.type === 'pointerdown' && !e.target.closest?.('.tools, #more')) more(false); intro = 0; touched = performance.now(); if ($('hint').className !== 'toast') $('hint').hidden = true; };
+  let intro = calm.matches ? 0 : performance.now() + 4200;
+  const awake = (e) => { if (e?.type === 'pointerdown' && !e.target.closest?.('.tools, .bar')) more(false); intro = 0; if ($('hint').className !== 'toast') $('hint').hidden = true; };
   for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, awake, { capture: true, passive: true });
 
   const ray = new THREE.Raycaster(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), v2 = new THREE.Vector2();
@@ -1325,13 +1363,18 @@ async function start() {
   };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 20 : 1), -120, 120) * .0024), e.clientX, e.clientY); }, { passive: false });
-  canvas.addEventListener('keydown', (e) => {
+  let quick = 0; // until when the camera moves briskly
+  canvas.addEventListener('dblclick', (e) => { quick = performance.now() + 500; zoom(.45, e.clientX, e.clientY); });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); quick = performance.now() + 400; zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 20 : 1), -120, 120) * (e.ctrlKey ? .012 : .0024)), e.clientX, e.clientY); }, { passive: false });
+  addEventListener('keydown', (e) => {
+    if (e.target !== canvas && e.target !== document.body || e.metaKey || e.ctrlKey || e.altKey) return;
     const step = goal.d * .08, m = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
     if (m) { following = false; const c = Math.cos(goal.az), s = Math.sin(goal.az); goal.x += m[0] * c + m[1] * s; goal.z += m[1] * c - m[0] * s; bound(); }
     else if (e.key === '+' || e.key === '=') zoom(.75); else if (e.key === '-') zoom(1.33); else return;
     e.preventDefault();
   });
+  const turn = (by) => { goal.az += by; if (riding) swing += by; }; $('left').onclick = () => turn(-Math.PI / 6); $('right').onclick = () => turn(Math.PI / 6);
+  $('flat').onclick = () => $('tilt').click(); $('back').onclick = () => $('home').click();
   $('zin').onclick = () => zoom(.6); $('zout').onclick = () => zoom(1.66);
   { // the compass turns and tilts the model
     const dial = $('dial'); let from = null, far = 0;
@@ -1342,12 +1385,13 @@ async function start() {
     dial.onkeydown = (e) => { const m = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key]; if (!m) return; riding = false; goal.az += m[0]; goal.pol += m[1]; bound(); showTilt(); e.preventDefault(); };
   }
   $('home').onclick = () => { select(null); Object.assign(goal, home()); showTilt(); };
-  const TIMES = { auto: 'Light follows the real time in DC', day: 'Daytime', sunset: 'Sunset', night: 'Night' };
-  $('light').onclick = () => { const all = Object.keys(TIMES), m = all[(all.indexOf(sky.mode) + 1) % all.length]; sky.mode = m; $('light').dataset.mode = m; $('light').querySelector('.t').textContent = `Light: ${{ auto: 'real time', day: 'daytime', sunset: 'sunset', night: 'night' }[m]}`; $('light').setAttribute('aria-label', `Light: ${TIMES[m]}. Click to change`); say(TIMES[m]); };
+  const TIMES = { auto: 'Right now', day: 'Day', sunset: 'Sunset', night: 'Night' };
+  $('light').onclick = () => { const all = Object.keys(TIMES), m = all[(all.indexOf(sky.mode) + 1) % all.length]; sky.mode = m; $('light').dataset.mode = m; $('light').lastChild.textContent = TIMES[m]; };
+  const showTilt = () => { $('tilt').lastChild.textContent = goal.pol < .1 ? 'Flat, from above' : '3D'; $('flat').textContent = goal.pol < .1 ? '3D' : '2D'; $('flat').setAttribute('aria-label', goal.pol < .1 ? 'Switch to 3D' : 'Switch to a flat map'); };
+  const TAP = matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click'; $('hint').textContent = TAP === 'Tap' ? 'Tap a dot to follow that train, or a station for its next trains.' : 'Drag to move, scroll to zoom. Click a dot to follow that train.'; showTilt();
   let toast;
   function say(text, ms = 1800) { const h = $('hint'); h.textContent = text; h.hidden = false; h.className = 'toast'; clearTimeout(toast); toast = setTimeout(() => { h.hidden = true; }, ms); }
   const clockText = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }), tick = () => { $('clock').textContent = clockText.format(new Date()); }; tick(); setInterval(tick, 5000);
-  const showTilt = () => { $('tilt').firstChild.textContent = goal.pol < .1 ? '3D' : '2D'; $('tilt').lastChild.textContent = goal.pol < .1 ? 'Seen at an angle' : 'Seen from above'; };
   $('tilt').onclick = () => { if (goal.pol < .1) goal.pol = home().pol; else { goal.pol = 0; goal.az = 0; riding = false; goal.y = 0; } showTilt(); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.activeElement !== $('search')) select(null); });
 
@@ -1395,10 +1439,11 @@ async function start() {
     for (const id of trains.keys()) if (!seen.has(id)) trains.delete(id);
   }
   async function poll() {
+    const was = demo; // an answer that arrives after switching between sample and live trains is dropped
     try {
-      if (routesFrom !== demo) { readRoutes(await get('routes')); trains.clear(); routesFrom = demo; }
-      const r = await get('trains'); readTrains(r.TrainPositions ?? []); seenAt = Date.now(); failure = null;
-    } catch (err) { failure = err; }
+      if (routesFrom !== demo) { const r = await get('routes'); if (demo !== was) return; readRoutes(r); trains.clear(); routesFrom = demo; }
+      const r = await get('trains'); if (demo !== was) return; readTrains(r.TrainPositions ?? []); seenAt = Date.now(); failure = null;
+    } catch (err) { if (demo !== was) return; failure = err; }
     refresh();
   }
   let timer;
@@ -1406,18 +1451,28 @@ async function start() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
 
   // ---------- Interface ----------
-  let lit = null, only = null, chosen = null, arrivals = null;
+  let over = null, lit = null, only = null, chosen = null, arrivals = null;
   for (const l of net.lines) {
     const b = el('button'); b.style.cssText = `--c:${l.color};--i:${l.ink}`; b.dataset.line = l.code; b.setAttribute('aria-pressed', 'false');
-    b.append(el('b', '', l.code), el('small', '', '–')); $('lines').append(b);
+    { const w = el('span', '', l.name); w.append(el('small', '', '–')); b.append(el('b', '', l.code), w); } $('lines').append(b);
     b.onpointerenter = (e) => { if (e.pointerType === 'mouse') lit = l.code; }; b.onpointerleave = () => { lit = null; };
-    b.onclick = () => { only = only === l.code ? null : l.code; $('lines').classList.toggle('one', !!only);
-      for (const o of $('lines').children) o.setAttribute('aria-pressed', String(o.dataset.line === only));
-      if (chosen?.train && only && trains.get(chosen.train)?.line !== only) select(null);
-      if (only && !following) { // frame the whole line
-        const q = paths.filter((p) => p.line === only).flatMap((p) => p.pts), xs = q.map((k) => k.x), zs = q.map((k) => k.z), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
-        fly((x0 + x1) / 2, (z0 + z1) / 2, clamp(Math.max((x1 - x0) / (.5 * view.w / view.h), (z1 - z0) / .5) * (view.narrow ? .8 : 1.02), 150, 1000)); }
-    };
+    b.onclick = () => pickLine(only === l.code ? null : l.code);
+  }
+  function setOnly(code) { only = code; $('lines').classList.toggle('one', !!code); for (const o of $('lines').children) o.setAttribute('aria-pressed', String(o.dataset.line === code)); }
+  // Shows one line on the map, with a list of its trains and stations.
+  function pickLine(code) {
+    if (!code) { select(null); return; }
+    setOnly(code); select({ line: code }); const wide = !view.narrow && view.w > 1060; // the panels leave less room for the line
+    // Move and zoom until the whole line sits in the part of the screen the panels leave free.
+    const q = paths.filter((p) => p.line === code).flatMap((p) => p.pts), tall = view.w > view.h, sheet = $('sheet').offsetHeight, mean = (k) => q.reduce((a, p) => a + p[k], 0) / q.length;
+    const L = wide ? 366 : view.narrow && tall ? 24 : 40, R = view.w - (wide ? 482 : view.narrow && tall ? 370 : 40), T = view.narrow ? 90 : 90, B = view.h - (view.narrow && !tall ? sheet + 30 : 60);
+    fly(mean('x'), mean('z'), 700); const [ox, oy] = offsets(); aim.setViewOffset(view.w, view.h, ox, oy, view.w, view.h);
+    for (let n = 0; n < 8; n++) {
+      place(aim, goal); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const p of q) { v2p.set(p.x, 0, p.z).project(aim); const x = (v2p.x + 1) / 2 * view.w, y = (1 - v2p.y) / 2 * view.h; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const a = onFloor((x0 + x1) / 2, (y0 + y1) / 2), b = onFloor((L + R) / 2, (T + B) / 2); if (a && b) { goal.x += a.x - b.x; goal.z += a.z - b.z; }
+      goal.d *= Math.max((x1 - x0) / (R - L), (y1 - y0) / (B - T)); bound();
+    }
   }
   const shows = (code) => !only || only === code;
   const dot = (code) => { const l = lines.get(code), d = el('span', 'dot', code); if (l) d.style.cssText = `--c:${l.color};--i:${l.ink}`; d.title = l ? l.name + ' Line' : ''; return d; };
@@ -1425,7 +1480,7 @@ async function start() {
 
   function refresh() {
     const count = {}; for (const t of trains.values()) count[t.line] = (count[t.line] ?? 0) + 1;
-    for (const b of $('lines').children) { const n = count[b.dataset.line] ?? 0; b.lastChild.textContent = seenAt ? n : '–'; b.setAttribute('aria-label', `${lines.get(b.dataset.line).name} Line, ${n} trains. Show only this line`); }
+    for (const b of $('lines').children) { const n = count[b.dataset.line] ?? 0; b.querySelector('small').textContent = seenAt ? `${n} ${n === 1 ? 'train' : 'trains'}` : '–'; b.setAttribute('aria-label', `${lines.get(b.dataset.line).name} Line, ${n} trains. Show only this line`); }
     $('ride').disabled = !trains.size; status(); if (chosen) drawSheet();
   }
   function status() {
@@ -1441,16 +1496,17 @@ async function start() {
     if (note.dataset.text !== text) {
       note.dataset.text = text; note.hidden = !text; note.textContent = text;
       if (locked) { const b = el('button', '', why === 'no_key' ? 'Add key' : 'What to do'); b.onclick = () => openGate(); note.append(' ', b); }
-      if (demo && !PREVIEW) { const b = el('button', '', 'Show live trains'); b.onclick = () => { if (vault.key) goLive(); else openGate(); }; note.append(' ', b); }
+      if (demo && !PREVIEW) { const b = el('button', '', 'See live trains'); b.onclick = () => { if (vault.key) goLive(); else openGate(); }; note.append(' ', b); }
     }
     if (locked && !gate.open && !dismissed) openGate();
   }
   // Connecting: ask for the key once, check it with WMATA, then remember it here.
   const gate = $('gate'), field = $('key'), gripe = $('gripe'), join = $('join'); let dismissed = false, cutOff = false;
   function openGate() {
-    const code = failure?.code; gripe.textContent = code && code !== 'no_key' ? explain(code, vault.key ?? '') : ''; field.value = ''; $('forget').hidden = !vault.key; $('sample').hidden = demo; if (!gate.open) gate.showModal(); if (!PHONE) field.focus();
+    const code = failure?.code; gripe.textContent = code && code !== 'no_key' ? explain(code, vault.key ?? '') : ''; field.value = ''; $('forget').hidden = !vault.key; $('sample').hidden = false; if (!gate.open) gate.showModal(); if (PHONE) gate.focus(); else field.focus();
+    field.placeholder = vault.key ? 'Your key is saved. Paste to replace it' : 'Paste your key';
     // Find out before anyone types a key whether it could work here at all.
-    reachable().then((ok) => { cutOff = !ok; status(); gate.classList.toggle('blocked', !ok); $('gatetitle').textContent = ok ? 'Connect to WMATA' : 'Live trains can’t load here'; join.textContent = ok ? 'Show live trains' : 'Try again'; if (!ok) gripe.textContent = explain('blocked').replace(', so your key was not checked', ''); });
+    reachable().then((ok) => { cutOff = !ok; status(); gate.classList.toggle('blocked', !ok); $('gatetitle').textContent = ok ? 'See live trains' : 'Live trains can’t load here'; join.textContent = ok ? 'Show live trains' : 'Try again'; if (!ok) gripe.textContent = explain('blocked').replace(', so your key was not checked', ''); });
   }
   const goLive = () => { demo = false; failure = null; seenAt = 0; dismissed = false; trains.clear(); arrivals = null; select(null); loop(); };
   $('gateform').onsubmit = async (e) => {
@@ -1463,8 +1519,9 @@ async function start() {
     catch (err) { gripe.textContent = explain(err.code, key); }
     join.disabled = false; join.textContent = 'Show live trains';
   };
-  $('sample').onclick = () => { gate.close(); demo = true; failure = null; seenAt = 0; loop(); };
-  $('forget').onclick = () => { vault.save(null); gate.close(); demo = false; trains.clear(); seenAt = 0; routesFrom = null; dismissed = false; loop(); };
+  field.oninput = () => { if (/^\s*[0-9a-f]{32}\s*$/i.test(field.value) && !join.disabled) $('gateform').requestSubmit(); }; // a whole key was pasted
+  $('sample').onclick = () => { gate.close(); if (demo) return; demo = true; trains.clear(); failure = null; seenAt = 0; loop(); };
+  $('forget').onclick = () => { vault.save(null); gate.close(); demo = true; failure = null; trains.clear(); seenAt = 0; routesFrom = null; dismissed = false; loop(); };
   $('gateclose').onclick = () => gate.close();
   gate.onclose = () => { dismissed = !demo && !vault.key; field.value = ''; };
   if (!PREVIEW) { $('keys').hidden = false; $('keys').onclick = () => openGate(); }
@@ -1497,6 +1554,7 @@ async function start() {
   let held = false, late = false; // a redraw waits while a finger is down, so taps are never lost
   $('sheet').addEventListener('pointerdown', () => { held = true; });
   for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => { if (held) setTimeout(() => { held = false; if (late && chosen) { late = false; drawSheet(); } }, 80); });
+  let tab = 'trains';
   function drawSheet() {
     if (held && !$('sheet').hidden) { late = true; return; }
     const sheet = $('sheet'), keep = sheet.contains(document.activeElement) ? document.activeElement.className : null, top = sheet.scrollTop;
@@ -1507,17 +1565,32 @@ async function start() {
       const t = trains.get(chosen.train);
       if (!t) { h.textContent = 'This train has left the map'; sub.textContent = 'It finished its trip or stopped reporting its position.'; }
       else {
-        const w = where(t); h.textContent = name(t.dest) ? `To ${name(t.dest)}` : `${lines.get(t.line).name} Line train`;
+        const w = where(t); h.textContent = name(t.dest) ? `${lines.get(t.line).name} Line to ${name(t.dest)}` : `${lines.get(t.line).name} Line train`;
         sub.append(dot(t.line), w.at ? `At ${name(w.at)}` : `Next stop ${name(w.next) ?? name(t.dest) ?? 'unknown'}`);
         const ahead = upcoming(t, 4), dl = el('ol', 'stops'); dl.style.cssText = `--c:${lines.get(t.line).color}`;
         const bar = el('div', 'leg'); bar.style.cssText = `--c:${lines.get(t.line).color}`; bar.append(el('i')); if (!w.at) body.push(bar);
         for (const a of ahead) { const li = el('li', '', name(a.code)); li.append(el('small', '', [a.min == null ? '' : a.min < 1 ? 'Under 1 min' : `${a.about ? 'About ' : ''}${a.min} min`, a.i ? '' : miles(a.far)].filter(Boolean).join(' · '))); dl.append(li); }
         if (ahead.length) body.push(dl);
         const facts = [t.knownCars ? `${t.knownCars} cars` : '', `Train ${t.number}`, t.held >= 60 ? `Here for ${Math.round(t.held / 60)} min` : ''].filter(Boolean).join(' · '); body.push(el('p', 'small', facts));
-        const b = el('button', 'go', riding ? 'Step off' : 'Ride along');
+        const b = el('button', 'go', riding ? 'Stop riding' : 'Ride along');
         b.onclick = () => board(!riding); body.push(b);
-        { const g = el('button', 'plain', 'See the whole line'); g.onclick = () => { const c = t.line; select(null); if (only !== c) $('lines').querySelector(`[data-line=${c}]`).click(); }; body.push(g); }
+        { const g = el('button', 'plain', `All ${lines.get(t.line).name} Line trains`); g.onclick = () => pickLine(t.line); body.push(g); }
         if (!following) { const f = el('button', 'plain', 'Follow from above'); f.onclick = () => { following = true; goal.d = Math.min(goal.d, 60); drawSheet(); }; body.push(f); }
+      }
+    } else if (chosen.line) {
+      const code = chosen.line, all = [...trains.values()].filter((t) => t.line === code), codes = [...new Set(paths.filter((p) => p.line === code).flatMap((p) => p.codes))];
+      h.textContent = `${lines.get(code).name} Line`;
+      const tabs = el('div', 'tabs'); for (const [id, text] of [['trains', all.length === 1 ? '1 train' : `${all.length} trains`], ['stations', `${codes.length} stations`]]) { const b = el('button', id, text); b.setAttribute('aria-pressed', String(tab === id)); b.onclick = () => { tab = id; $('sheet').scrollTop = 0; drawSheet(); }; tabs.append(b); }
+      sub.append(tabs);
+      const row = (cls, label, end, go, hot) => { const li = el('li'), b = el('button', cls, label); if (end) b.append(end); b.onclick = go; b.onpointerenter = (e) => { if (e.pointerType === 'mouse') over = hot; }; b.onpointerleave = () => { over = null; }; li.append(b); return li; };
+      if (tab === 'stations') { const ul = el('ul', 'pick'); ul.append(...codes.map((c) => { const p = station.get(c).place, more = p.lines.filter((l) => l !== code); return row('s' + c, p.name, more.length ? dots(more) : null, () => select({ place: p }), { place: p }); })); body.push(ul); }
+      else {
+        if (!all.length) body.push(el('p', '', 'No trains are running on this line right now.'));
+        const to = new Map(); for (const t of all) { const k = name(t.dest) ?? 'Other trains'; to.set(k, [...(to.get(k) ?? []), t]); }
+        for (const [k, set] of [...to].sort((a, b) => a[0].localeCompare(b[0]))) {
+          const ul = el('ul', 'pick'); ul.append(...set.sort((a, b) => (b.s - a.s) * a.dir).map((t) => { const w = where(t), n = upcoming(t, 1)[0]; return row('t' + t.id, w.at ? `At ${name(w.at)}` : `Next stop ${name(w.next) ?? k}`, !w.at && n ? el('small', '', `${Math.max(1, n.min)} min`) : null, () => select({ train: t.id }), { train: t.id }); }));
+          body.push(el('h3', '', to.size > 1 || name(set[0].dest) ? `To ${k}` : k), ul);
+        }
       }
     } else {
       const p = chosen.place; h.textContent = p.name; const lv = p.stops.map((s) => s.level); sub.append(dots(p.lines), Math.max(...lv) < -.3 ? 'Underground' : Math.min(...lv) < -.3 ? 'Elevated and underground' : Math.max(...lv) > .3 ? 'Elevated' : 'At ground level');
@@ -1547,9 +1620,10 @@ async function start() {
   }
   setInterval(() => { if (!document.hidden) loadArrivals(); }, 15000);
   function select(what) {
-    chosen = what; following = !!what?.train; riding = false; $('sheet').hidden = true; document.body.classList.remove('open');
+    chosen = what; over = null; if (!what) setOnly(null); following = !!what?.train; riding = false; $('sheet').hidden = true; document.body.classList.remove('open');
     if (!what) { goal.y = 0; return; }
-    if (what.place) { if (only && !what.place.lines.includes(only)) $('lines').querySelector('[aria-pressed=true]').click(); const s = what.place.stops[0]; fly(s.x, s.z, Math.min(goal.d, 46)); goal.pol = Math.max(goal.pol, .98); loadArrivals(); }
+    if (what.line) { goal.y = 0; $('sheet').scrollTop = 0; drawSheet(); return; }
+    if (what.place) { if (only && !what.place.lines.includes(only)) setOnly(null); const s = what.place.stops[0]; fly(s.x, s.z, Math.min(goal.d, 46)); goal.pol = Math.max(goal.pol, .98); loadArrivals(); }
     else { goal.d = Math.min(goal.d, 40); goal.pol = Math.max(goal.pol, 1); loadArrivals(); }
     showTilt();
     drawSheet();
@@ -1571,14 +1645,27 @@ async function start() {
   function list(open = true) {
     const q = plain(box.value);
     hits = [...places.values()].map((p) => { const n = plain(p.name); return { p, r: n.startsWith(q) ? 0 : n.includes(' ' + q) ? 1 : plain(also[p.name] ?? '').split(' ').some((w) => w.startsWith(q.split(' ')[0])) && q ? 2 : n.includes(q) ? 3 : 9 }; })
-      .filter((h) => h.r < 9).sort((a, b) => a.r - b.r || a.p.name.localeCompare(b.p.name)).map((h) => h.p);
+      .concat(net.lines.map((l) => ({ p: { name: `${l.name} Line`, line: l.code, lines: [l.code] }, r: q && `${l.name} line ${l.code}`.toLowerCase().split(' ').some((w, i) => i !== 1 && w.startsWith(q.split(' ')[0])) ? -1 : 9 })))
+      .filter((h) => h.r < 9).sort((a, b) => a.r - b.r || (me && !q ? away(a.p) - away(b.p) : 0) || a.p.name.localeCompare(b.p.name)).map((h) => h.p);
     pick = 0; const showIt = open && document.activeElement === box; results.hidden = !showIt; box.setAttribute('aria-expanded', String(showIt)); drawHits();
   }
   function drawHits() {
-    results.replaceChildren(...(hits.length ? hits.map((p, i) => { const li = el('li'); li.id = 'hit' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(i === pick)); li.append(el('span', '', p.name), dots(p.lines)); li.onpointerdown = (e) => e.preventDefault(); li.onclick = () => choose(p); return li; }) : [el('li', '', 'No station by that name')]));
+    results.replaceChildren(...(hits.length ? hits.map((p, i) => { const li = el('li'); li.id = 'hit' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(i === pick)); li.append(el('span', '', p.name), dots(p.lines)); li.onpointerdown = (e) => e.preventDefault(); li.onclick = () => choose(p); return li; }) : [el('li', '', 'No station or line by that name')]));
     box.setAttribute('aria-activedescendant', hits.length ? 'hit' + pick : '');
   }
-  const choose = (p) => { box.value = ''; box.blur(); results.hidden = true; select({ place: p }); };
+  const choose = (p) => { box.value = ''; box.blur(); results.hidden = true; p.line ? pickLine(p.line) : select({ place: p }); };
+  // Where the visitor is, only when they ask. It is used here and never sent anywhere.
+  let me = null; const here = el('span', 'here'); $('labels').append(here);
+  const away = (p) => Math.min(...p.stops.map((s) => Math.hypot(s.x - me[0], s.z - me[1])));
+  $('near').hidden = PREVIEW || !navigator.geolocation;
+  $('near').onclick = () => {
+    say('Finding you', 12000);
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      me = flat(coords.latitude, coords.longitude); const p = [...places.values()].sort((a, b) => away(a) - away(b))[0];
+      if (away(p) > 800) { me = null; say('You’re a long way from the Metro, so there’s no station nearby.', 5000); return; }
+      select({ place: p }); say(`Your closest station is ${p.name}, ${miles(away(p))} away.`, 5000);
+    }, (err) => say(err.code === 1 ? 'Location is turned off for this page. You can allow it in your browser’s settings.' : 'Your location isn’t available right now.', 5000), { timeout: 10000, maximumAge: 60000 });
+  };
   box.oninput = box.onfocus = () => list(); box.onblur = () => { results.hidden = true; box.setAttribute('aria-expanded', 'false'); };
   box.onkeydown = (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { pick = clamp(pick + (e.key === 'ArrowDown' ? 1 : -1), 0, hits.length - 1); drawHits(); results.children[pick]?.scrollIntoView({ block: 'nearest' }); e.preventDefault(); }
@@ -1593,7 +1680,7 @@ async function start() {
   }).sort((a, b) => a.rank - b.rank);
   for (const l of landmarks) { const n = el('span', 'mark', l.name); $('labels').append(n); tags.push({ mark: l, n, rank: 9, w: 0, on: false }); }
   // Badges ride along with trains. The closest ones also say where they are heading.
-  const badges = Array.from({ length: 46 }, () => { const n = el('span', 'badge'), b = el('b'), p = el('em'); n.append(b, p); $('labels').append(n); return { n, b, p, id: null, on: false, w: 0 }; });
+  const badges = Array.from({ length: 150 }, () => { const n = el('span', 'badge'), b = el('b'), p = el('em'); n.append(b, p); $('labels').append(n); return { n, b, p, id: null, on: false, w: 0 }; });
   const areas = new Map(); // neighborhood and town names, as the map learns them
   const measure = () => { for (const t of tags) t.w = t.n.offsetWidth; }; measure(); document.fonts?.ready.then(measure);
 
@@ -1604,11 +1691,11 @@ async function start() {
     let best = null, bd = 20;
     for (const t of trains.values()) { if (!shows(t.line) || !t.pos) continue; const q = project(...t.pos), d = Math.hypot(q.x - px, q.y - py); if (q.ok && d < bd) { bd = d; best = { train: t.id }; } }
     for (const s of station.values()) { if (!s.lines.some(shows)) continue; const q = project(...stationXYZ(s)), d = Math.hypot(q.x - px, q.y - py) + (goal.d > 260 ? 0 : 3); if (q.ok && d < bd) { bd = d; best = { place: s.place }; } }
+    for (const g of badges) if (g.on) { const d = Math.hypot(g.x - px, g.y - py) - 4; if (d < bd) { bd = d; best = { train: g.id }; } } // the pin counts as the train
     if (!best) for (const t of tags) if (t.on && t.p && px > t.x - 4 && px < t.x + t.w + 4 && Math.abs(py - t.y) < 14) return { place: t.p };
     return best;
   }
   const tap = (x, y) => { canvas.focus({ preventScroll: true }); select(nearest(x, y)); };
-  let over = null;
   const hover = (e) => { if (e.pointerType !== 'mouse') return; over = nearest(e.clientX, e.clientY); canvas.style.cursor = over ? 'pointer' : ''; };
   canvas.addEventListener('pointerleave', () => { over = null; });
   $('depth').oninput = (e) => { stretch = +e.target.value / 50; };
@@ -1664,7 +1751,7 @@ async function start() {
     beams.count = beamN; beams.instanceMatrix.needsUpdate = true; beams.material.opacity = .16 + .7 * look.night; body.glass.material.emissiveIntensity = look.night * 1.1; lamps.material.opacity = .35 + .65 * look.night;
     lampGeo.setDrawRange(0, lampN); lp.needsUpdate = lc.needsUpdate = true; lamps.material.size = W * (3.4 - 1.3 * near);
   }
-  const panels = [document.querySelector('.pylon'), document.querySelector('.find'), $('lines'), document.querySelector('.bar'), $('credit'), $('sheet'), document.querySelector('.tools'), $('notice'), $('dial')];
+  const panels = [document.querySelector('.pylon'), document.querySelector('.find'), $('lines'), document.querySelector('.bar'), $('credit'), $('sheet'), document.querySelector('.tools'), $('notice'), $('dial'), $('back')];
   function layLabels() {
     const taken = [], pad = view.narrow ? 2 : 6;
     for (const p of panels) { if (view.narrow && p.className === 'pylon') continue; const r = p.getBoundingClientRect(); if (r.width) taken.push([r.left, r.top, r.right, r.bottom]); }
@@ -1676,23 +1763,25 @@ async function start() {
         const c = project(q.mark.x, 0, q.mark.z); q.x = c.x - q.w / 2; q.y = c.y + 16; const r = [q.x - 4, q.y - 10, q.x + q.w + 4, q.y + 10], on = now.d < 150 && c.ok && clear(r); if (on) taken.push(r);
         if (on || q.on) q.n.style.transform = `translate(${q.x}px,${q.y - 9}px)`; if (on !== q.on) { q.on = on; q.n.classList.toggle('on', on); } continue; }
       const sel = !!q.p && (chosen?.place === q.p || over?.place === q.p); if (sel !== q.sel) { q.sel = sel; q.n.classList.toggle('sel', sel); q.w = q.n.offsetWidth; }
-      const top = q.p.stops.reduce((m, s) => s.level > m.level ? s : m), c = project(...stationXYZ(top)), gap = 9 + Math.min(26, W * (1 + top.span * .7) * view.h / now.d * .9);
+      const top = q.p.stops.reduce((m, s) => s.level > m.level ? s : m), c = project(...stationXYZ(top)), gap = (now.d >= 260 ? 18 : 9) + Math.min(26, W * (1 + top.span * .7) * view.h / now.d * .9);
       q.x = c.x + gap + q.w > view.w - 8 ? c.x - gap - q.w : c.x + gap; q.y = c.y; const r = [q.x - pad, q.y - 9 - pad / 2, q.x + q.w + pad, q.y + 9 + pad / 2];
       const on = c.ok && c.x > -20 && c.x < view.w && c.y > 0 && c.y < view.h && q.p.lines.some(shows) && (sel || clear(r));
       if (on) { taken.push(r, [c.x - 6, c.y - 6, c.x + 6, c.y + 6]); } if (on || q.on) q.n.style.transform = `translate(${q.x}px,${q.y - 9}px)`;
       if (on !== q.on) { q.on = on; q.n.classList.toggle('on', on); }
     }
     layAreas(taken, clear);
+    if (me) { const c = project(me[0], 0, me[1]); here.style.transform = `translate(${c.x}px,${c.y}px)`; here.classList.toggle('on', c.ok); }
   }
   function layBadges(taken, clear) {
-    const picked = chosen?.train ?? over?.train, near = now.d < 260 ? [...trains.values()].filter((t) => t.tip && shows(t.line)).map((t) => ({ t, q: project(...t.tip), far: Math.hypot(t.tip[0] - now.x, t.tip[2] - now.z) - (t.id === picked ? 1e4 : 0) })).filter((a) => a.q.ok && a.q.x > 0 && a.q.x < view.w && a.q.y > 0 && a.q.y < view.h && a.far < now.d * 1.6).sort((a, b) => a.far - b.far).slice(0, badges.length) : picked && trains.get(picked)?.tip ? [{ t: trains.get(picked), q: project(...trains.get(picked).tip), far: -1e4 }] : [];
-    let i = 0, told = 0;
+    const wide = now.d >= 260; // seen from far away, every train is a small pin and names stay readable above them
+    const picked = chosen?.train ?? over?.train, near = [...trains.values()].filter((t) => t.tip && shows(t.line)).map((t) => ({ t, q: project(...t.tip), far: Math.hypot(t.tip[0] - now.x, t.tip[2] - now.z) - (t.id === picked ? 1e4 : 0) })).filter((a) => a.q.ok && a.q.x > 0 && a.q.x < view.w && a.q.y > 0 && a.q.y < view.h && (wide || a.far < now.d * 1.6)).sort((a, b) => a.far - b.far).slice(0, wide ? badges.length : 46);
+    let i = 0, told = 0; const edge = !view.narrow && !$('sheet').hidden ? $('sheet').offsetLeft : view.w;
     for (const { t, q } of near) {
-      const x = q.x, y = q.y - 20, r = [x - 12, y - 12, x + 12, y + 12], mine = t.id === picked; if (!mine && !clear(r)) continue;
-      const g = badges[i++], a = (now.d < 60 && told < 5) || mine ? upcoming(t, 1)[0] : null, w = where(t), text = a ? (w.at ? `At ${name(w.at)}` : `${name(a.code)} · ${miles(a.far)}`) : ''; taken.push(r);
+      const x = q.x, y = q.y - (wide ? 9 : 20), r = [x - 12, y - 12, x + 12, y + 12], mine = t.id === picked; if (!mine && !clear(r)) continue;
+      const g = badges[i++], a = (now.d < 60 && told < 5) || mine ? upcoming(t, 1)[0] : null, w = where(t), text = a ? (w.at ? `At ${name(w.at)}` : `${name(a.code)} · ${miles(a.far)}`) : ''; if (!wide || mine) taken.push(r); g.x = x; g.y = y; g.n.classList.toggle('far', wide && !mine);
       if (g.id !== t.id) { g.id = t.id; const l = lines.get(t.line); g.b.textContent = l.code; g.n.style.cssText = `--c:${l.color};--i:${l.ink}`; }
       if (g.text !== text) { g.text = text; g.p.textContent = text; g.w = text ? g.p.offsetWidth : 0; }
-      const slide = mine ? clamp(x, g.w / 2 + 10, view.w - g.w / 2 - 10) - x : 0, pr = [x + slide - g.w / 2 - 4, y - 44, x + slide + g.w / 2 + 4, y - 14], room = !!text && (mine || pr[0] > 0 && pr[2] < view.w && clear(pr)); if (room) { told++; taken.push(pr); } g.n.classList.toggle('told', room); g.p.style.left = `${slide}px`; g.n.classList.toggle('mine', mine);
+      const slide = mine ? clamp(x, g.w / 2 + 10, edge - g.w / 2 - 10) - x : 0, pr = [x + slide - g.w / 2 - 4, y - 44, x + slide + g.w / 2 + 4, y - 14], room = !!text && (mine || pr[0] > 0 && pr[2] < view.w && clear(pr)); if (room) { told++; taken.push(pr); } g.n.classList.toggle('told', room); g.p.style.left = `${slide}px`; g.n.classList.toggle('mine', mine);
       g.n.style.transform = `translate(${x}px,${y}px)`; if (!g.on) { g.on = true; g.n.classList.add('on'); }
     }
     for (; i < badges.length; i++) if (badges[i].on) { badges[i].on = false; badges[i].n.classList.remove('on'); }
@@ -1710,9 +1799,8 @@ async function start() {
     const dt = Math.min(.1, (t - last) / 1000); last = t; size.t.value = calm.matches ? 0 : t / 1000;
     const f = following && trains.get(chosen?.train);
     if (f?.pos) { goal.x = f.pos[0]; goal.y = f.pos[1]; goal.z = f.pos[2]; if (riding) { let turn = f.head + swing - goal.az; turn -= Math.round(turn / (Math.PI * 2)) * Math.PI * 2; goal.az += turn * Math.min(1, dt * 2.5); } }
-    else if (!calm.matches && !chosen && !only && t - touched > 20000 && goal.pol > .3) goal.az += dt * .025; // left alone, the model turns slowly
     if (chosen?.place) goal.y = chosen.place.stops[0].level * V;
-    const k = calm.matches ? 1 : 1 - Math.exp(-dt * (t < intro ? 1.25 : 5)); for (const key in goal) now[key] += (goal[key] - now[key]) * k;
+    const k = calm.matches ? 1 : 1 - Math.exp(-dt * (t < intro ? 1.25 : touches.size && !following ? 24 : t < quick ? 12 : 5)) /* the map sticks to the hand that drags it */; for (const key in goal) now[key] += (goal[key] - now[key]) * k;
     center(k); place(camera, now); reach += (stretch - reach) * Math.max(k, .08);
     W = now.d < 46 ? clamp(now.d * .0065, .14, .3) : clamp(now.d * .0052, .3, 2.7); // near life size once the streets are in view
     V = (now.d < 100 ? .75 + 1.55 * smooth(15, 100, now.d) : clamp(W * 4.4, 2.3, 11.5)) * Math.max(reach, .03); size.W.value = W; size.V.value = V;
@@ -1720,6 +1808,7 @@ async function start() {
     for (const q of tubes) { q.u.dim.value += ((shows(q.line) ? 0 : 1) - q.u.dim.value) * (calm.matches ? 1 : .12); q.u.glow.value += ((only === q.line || lit === q.line ? 1 : 0) - q.u.glow.value) * .12; }
     const tunnel = riding && f?.pos && f.deep; city.update(now, dt, riding, t, tunnel); for (const m of xray) if (m.line) m.visible &&= shows(m.line); else m.count = body.shell.count;
     for (const m of buried) { m.visible = shows(m.line); m.material.opacity = .62 - .4 * size.B.value; }
+    const strayed = chosen || only || now.d < home().d * .75; if ($('back').hidden === !!strayed) $('back').hidden = !strayed;
     $('credit').hidden = city.shown < .05;
     if (!calm.matches) ripple.offset.set(t * .000012, t * .000008);
     sky.update(dt, now.d, calm.matches); gl.toneMappingExposure = look.light; sun.color.copy(look.sun); sun.intensity = look.sunK; fill.color.copy(look.fill); fill.groundColor.copy(look.ground); fill.intensity = look.fillK;
